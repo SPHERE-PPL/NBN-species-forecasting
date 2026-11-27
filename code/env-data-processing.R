@@ -127,7 +127,6 @@ bioclim_vars_list <- list(groundfrost = bioclim_var1_5km, hurs = bioclim_var2_5k
 
 clean_species <- function(df) {
   df <- df %>%
-    filter(Coordinate.Uncertainty..m. <= 5000) %>%
     filter(Year >= 1970) %>%
     filter(Identification.verification.status == "Accepted" |
              Identification.verification.status == "Accepted - considered correct" |
