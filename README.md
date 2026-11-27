@@ -3,7 +3,7 @@
 
 ## Introduction
 
-Accurate forecasting of species distributions can help improve our understanding of how species respond to environmental change [Baker et al., 2021](https://besjournals.onlinelibrary.wiley.com/doi/10.1111/1365-2664.70177). This can subsequently support more effective environmental monitoring, informed conservation practices, and improved identification of emerging invasive species trends [Anselmetto et al., 2025](https://besjournals.onlinelibrary.wiley.com/doi/10.1111/1365-2664.13782).
+Accurate forecasting of species distributions can help improve our understanding of how species respond to environmental change [Baker et al., 2021](https://besjournals.onlinelibrary.wiley.com/doi/10.1111/1365-2664.13782). This can subsequently support more effective environmental monitoring, informed conservation practices, and improved identification of emerging invasive species trends [Anselmetto et al., 2025 (https://besjournals.onlinelibrary.wiley.com/doi/10.1111/1365-2664.70177).
 
 These methods typically require linking species occurrences with environmental conditions and predicting distributions through space and time. The NBN Atlas provides a powerful source of UK biodiversity data, bringing together more than 385 million species occurrence records from over 190 data partners. 
 
@@ -16,7 +16,7 @@ The target outcome variable comprises occurrence data for 9 UK species sourced f
 
 Participants are encouraged to source and include additional relevant predictor datasets to improve predictive performance. The repository includes several potential starting points:
 
-[COPERNICUS Bioclimate Data](https://cds.climate.copernicus.eu/datasets/sis-biodiversity-cmip5-global?tab=overview)
+[Had UK](https://catalogue.ceda.ac.uk/uuid/4dc8450d889a491ebb20e724debe2dfb/)
 
 [LUH2 Land Use Data]( https://luh.umd.edu/index.shtml)
 
