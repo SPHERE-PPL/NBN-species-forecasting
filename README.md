@@ -24,7 +24,7 @@ Participants are encouraged to source and include additional relevant predictor 
 
 [Soil data](https://isric.org/explore/soilgrids)
 
-Species occurrence data and the provided environmental predictors have been harmonised to a 5 km grid.
+Processed species occurrence files are provided, with the environmental predictors listed above extracted at a 5 km grid resolution. However, participants are also welcome to generate their own training datasets from the raw occurrence records provided, using their own selection of environmental predictors.
 
 
 ## Joining the contest & Getting Started
