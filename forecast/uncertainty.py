@@ -12,8 +12,13 @@ predictions `python -m forecast evaluate --save-preds` kept in outputs/experimen
    backtest year of a drawn block comes with it, which also keeps each cell's years together.
    Both sources of a pair are scored on the same resample, and
        delta = deviance(b) / deviance(a) - 1      (negative: b is better)
-   per species. The nine-species mean resamples every species on its own and averages their
-   deltas. The 95 % interval is the 2.5th to 97.5th percentile over `--n-boot` resamples;
+   per species. Two nine-species rows, each species resampled on its own:
+       mean     the mean of the species' deltas (every species' % change counts equally, so
+                a species with a tiny deviance, such as Puffin, moves it as much as Osprey)
+       contest  the change in the contest score itself, the mean over species of deviance
+                per year: sum_s D_b(s) / sum_s D_a(s) - 1; diff is the same in deviance units
+                (b minus a). This is the row to quote for "is b better on the contest score".
+   The 95 % interval is the 2.5th to 97.5th percentile over `--n-boot` resamples;
    p_better is the share of resamples in which b has the lower deviance.
 2. History strata (strata.csv, for --runs). Each cell-year T is
        persistent  the cell has a record in T-5 .. T-1
@@ -47,8 +52,9 @@ def cell_deviance(y: np.ndarray, p: np.ndarray) -> np.ndarray:
 class Sources:
     """Predictions of runs and saved group sets: species, cell_id, year, y, p."""
 
-    def __init__(self, preds_dir: Path):
+    def __init__(self, preds_dir: Path, data_dir=None):
         self.preds_dir = preds_dir
+        self.data_dir = data_dir
         self._runs: dict[str, pd.DataFrame] = {}
         self._sets: dict[str, pd.DataFrame] = {}
 
@@ -68,6 +74,11 @@ class Sources:
                 self._sets[species] = pd.read_parquet(f) if f.exists() else pd.DataFrame(columns=["groups"])
             df = self._sets[species]
             df = df[df["groups"] == _key(src.split("+"))]
+        if len(df) and self.data_dir is not None and SPECIES_RESOLUTION_KM[species] == 10:
+            # Only the 10 km cells the contest scores (more than half the cell in the region).
+            from .config import SPECIES_REGIONS
+            from .data import scored_cells_10km
+            df = df[df["cell_id"].isin(scored_cells_10km(self.data_dir, SPECIES_REGIONS[species]))]
         return df[["cell_id", "year", "y", "p"]] if len(df) else None
 
 
@@ -120,12 +131,15 @@ def _paired(a: pd.DataFrame, b: pd.DataFrame, years) -> pd.DataFrame:
     return m
 
 
-def _boot(block: np.ndarray, dev_a: np.ndarray, dev_b: np.ndarray, n_boot: int, rng) -> tuple[float, np.ndarray]:
-    """Point delta and n_boot resampled deltas, resampling whole blocks."""
+def _boot(block: np.ndarray, dev_a: np.ndarray, dev_b: np.ndarray, n_boot: int, rng, totals: bool = False):
+    """Point delta and n_boot resampled deltas, resampling whole blocks. With totals, also the
+    point and resampled total deviances of a and b."""
     ids, inv = np.unique(block, return_inverse=True)
     da, db = np.bincount(inv, dev_a, len(ids)), np.bincount(inv, dev_b, len(ids))
     w = rng.multinomial(len(ids), np.full(len(ids), 1 / len(ids)), size=n_boot)
-    return db.sum() / da.sum() - 1, (w @ db) / (w @ da) - 1
+    ta, tb = w @ da, w @ db
+    out = (db.sum() / da.sum() - 1, tb / ta - 1)
+    return (*out, (da.sum(), db.sum(), ta, tb)) if totals else out
 
 
 def _summary(point, draws) -> dict:
@@ -140,7 +154,7 @@ def run_uncertainty(cfg: dict, pairs: list[tuple[str, str]], strata_for: list[st
                  "holdout": list(sel["holdout_years"])}
     out = Path(cfg["output_dir"]).parent / "experiments" / "uncertainty" / name
     out.mkdir(parents=True, exist_ok=True)
-    src = Sources(Path(cfg["output_dir"]).parent / "experiments" / "preds")
+    src = Sources(Path(cfg["output_dir"]).parent / "experiments" / "preds", cfg["data_dir"])
     grid = Grid(cfg, block_km)
     rng = np.random.default_rng(seed)
 
@@ -154,15 +168,23 @@ def run_uncertainty(cfg: dict, pairs: list[tuple[str, str]], strata_for: list[st
                     continue
                 m = _paired(pa, pb, ys)
                 blk = grid.blocks(sp, m["cell_id"].to_numpy())
-                point, d = _boot(blk, cell_deviance(m["y_a"].to_numpy(), m["p_a"].to_numpy()),
-                                 cell_deviance(m["y_b"].to_numpy(), m["p_b"].to_numpy()), n_boot, rng)
-                draws.append((point, d))
+                point, d, tot = _boot(blk, cell_deviance(m["y_a"].to_numpy(), m["p_a"].to_numpy()),
+                                      cell_deviance(m["y_b"].to_numpy(), m["p_b"].to_numpy()), n_boot, rng, True)
+                n_years = m["year"].nunique()
+                draws.append((point, d, *(t / n_years for t in tot)))
                 rows.append({"a": src.label(a), "b": src.label(b), "species": sp, "years": ys_name,
                              **_summary(point, d), "n_blocks": len(np.unique(blk)), "records": int(m["y_a"].sum())})
             if draws:
                 rows.append({"a": src.label(a), "b": src.label(b), "species": "mean", "years": ys_name,
-                             **_summary(np.mean([p for p, _ in draws]), np.mean([d for _, d in draws], axis=0)),
+                             **_summary(np.mean([x[0] for x in draws]), np.mean([x[1] for x in draws], axis=0)),
                              "n_species": len(draws)})
+                ka, kb = sum(x[2] for x in draws), sum(x[3] for x in draws)
+                ta, tb = sum(x[4] for x in draws), sum(x[5] for x in draws)
+                n = len(draws)
+                rows.append({"a": src.label(a), "b": src.label(b), "species": "contest", "years": ys_name,
+                             **_summary(kb / ka - 1, tb / ta - 1), "n_species": n,
+                             "score_a": ka / n, "score_b": kb / n, "diff": (kb - ka) / n,
+                             "diff_lo": np.percentile((tb - ta) / n, 2.5), "diff_hi": np.percentile((tb - ta) / n, 97.5)})
         log(f"{src.label(a)} -> {src.label(b)}: done")
     pd.DataFrame(rows).to_csv(out / "intervals.csv", index=False)
 

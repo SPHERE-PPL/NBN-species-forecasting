@@ -171,11 +171,20 @@ def _cells_10km(cells_10km: pd.DataFrame, lookup: pd.DataFrame, keep_ids) -> pd.
 
 
 def _target_mask_10km(cells_10km: pd.DataFrame, cell_ids: np.ndarray, region: str, rule: str) -> np.ndarray:
-    col = f"{'touches' if rule == 'touching' else 'inside'}_{clean_name(region)}"
+    prefix = {"touching": "touches", "inside": "inside", "majority": "majority"}[rule]
+    col = f"{prefix}_{clean_name(region)}"
     if col not in cells_10km.columns:
         raise KeyError(f"cells_10km.csv has no {col!r} column for target region {region!r}")
     flag = cells_10km.set_index("cell_10km")[col]
     return flag.reindex(cell_ids, fill_value=False).to_numpy(dtype=bool)
+
+
+def scored_cells_10km(data_dir: str | Path, region: str, rule: str = "majority") -> set[int]:
+    """10 km cell ids the organisers score for a target region. Their rule (issue #2,
+    2026-12-09): a cell is in a region if more than 50% of its area is ("majority")."""
+    _, cells_10km = _read_grids(Path(data_dir))
+    ids = cells_10km["cell_10km"].to_numpy()
+    return set(ids[_target_mask_10km(cells_10km, ids, region, rule)].tolist())
 
 
 def _species_file(data_dir: Path, sp: str, resolution: int, options: dict) -> Path | None:

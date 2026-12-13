@@ -31,10 +31,13 @@ max_uncertainty_5km: 5000   # m. Applied to v2 5 km files: records blurred to 10
                             # stop at 5,000 m. null keeps every record.
 
 grid_10km:                  # cells_10km.csv: 2 x 2 contest 5 km cells, from the gpkg corner
-  border_rule: touching     # which 10 km cells are scored for the target region:
+  border_rule: touching     # which 10 km cells are predicted and submitted for the target region:
                             #   touching: any 5 km child in the region (South East 227, Scotland 907)
+                            #   majority: more than half the cell's area in it (177, 724)
                             #   inside:   every child with a region is in it (189, 899)
-                            # The organisers have not said; touching is the superset.
+                            # The organisers score "majority" (issue #2, 2026-12-09); scores always
+                            # use it (evaluate.scored_rows). touching is the superset, so the
+                            # submission has every scored cell, flagged in_region.
   include_off_grid: false   # count records inside a 10 km cell but in no 5 km cell
                             # (in_5km_grid = False). The organisers' R script joins records to
                             # 5 km cells first, which drops these, so they are off by default.
@@ -48,6 +51,8 @@ features:
   #   rivers                                    km of river in the cell (OS Open Rivers)
   #   range                                     distance to the nearest recorded cell; share recorded within 15 / 30 km
   #   growth                                    change in recorded cells (region, UK; 1 and 3 years); distance to the recent core
+  #   rrate                                     reporting rate: share of years / records (of the nine species) that are this species
+  #   taxrate                                   reporting rate against all NBN records of the species' taxon group
   #   climchg                                   climate anomaly (vs 10 years) and 5-year trend
   #   lucchg                                    land-use change over 5 / 10 years
   #   coast                                     sea neighbours and distance to the coast
@@ -80,7 +85,7 @@ selection:
   start_groups: [climate, landuse, terrain, soil, loc, hist, nbr, region, effort]
   candidate_groups: [climate, landuse, terrain, soil, loc, hist, nbr, region, effort, protected, gcnsurvey,
                      taxeff, rivers, range, growth, climchg, lucchg, coast, recorders, trend, landcover, access,
-                     rrate, climlag]
+                     rrate, taxrate, climlag]
   search_years: [2021, 2022, 2023]   # the search chooses on these
   holdout_years: [2024, 2025]        # never seen by the search; a chosen set must win here too
   min_gain_pct: 0.2         # a move must cut the species' mean search deviance by this much (%)

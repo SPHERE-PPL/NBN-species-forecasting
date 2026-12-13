@@ -15,6 +15,10 @@ model:
     - 0.001
     - 0.003
     - 0.01
+    shrink: 0.25
+    min_records: 0
+    species_runs:
+      Fratercula_arctica: prevalence
     members:
     - bm_hgb
     - bm_hgb_recency

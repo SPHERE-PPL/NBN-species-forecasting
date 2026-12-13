@@ -18,6 +18,16 @@ predictions for earlier years are honest out-of-sample evidence. For every year 
 3. Clip: probabilities are kept inside [c, 1 - c], with c chosen from `clips` on the window
    (one c for all species).
 
+Two guards for rare species, whose window may hold only a handful of records:
+- `shrink` (0-1) pulls the fitted weights towards equal weights: w = (1 - shrink) * w_fit +
+  shrink / M. `min_records`: when the window has fewer recorded cells than this, the
+  species gets equal weights.
+- `species_runs` replaces the blend for a species with one run's predictions, e.g. the
+  prevalence baseline for Puffin, which has almost no records in its target region.
+
+Weights, calibration and scores use only the cells the contest scores (`evaluate.scored_rows`);
+the forecast covers every target cell.
+
 Each step can be turned off. `variants.csv` scores every combination, so the gain from each
 step is visible. The output is an ordinary run folder (outputs/runs/<run_name>/) with
 backtest scores, the forecast and submission files, so `compare`, the dashboard and
@@ -34,8 +44,8 @@ import pandas as pd
 import yaml
 from scipy.optimize import minimize
 
-from .evaluate import score_predictions, summarise
-from .pipeline import _print_summary, log
+from .evaluate import score_predictions, scored_rows
+from .pipeline import _print_summary, log, write_scores
 
 KEY = ["species", "cell_id", "year"]
 EPS = 1e-6
@@ -108,8 +118,9 @@ def _best_weights(Z, y, W, chunk: int = 512) -> np.ndarray:
 def fit_species(Z, y, cfg):
     """Weights, (a, b) for one species from window rows Z [n, M] (log-odds) and labels y."""
     m = Z.shape[1]
-    if cfg["weights"] and m > 1:
+    if cfg["weights"] and m > 1 and y.sum() >= cfg.get("min_records", 0):
         best = _best_weights(Z, y, _simplex(m, cfg["weight_step"]))
+        best = (1 - cfg.get("shrink", 0.0)) * best + cfg.get("shrink", 0.0) / m
     else:
         best = np.full(m, 1 / m)
     a, b = 1.0, 0.0
@@ -135,7 +146,7 @@ def blend_year(df, T, years_avail, cfg, M):
     if not win:
         raise ValueError(f"No earlier years to fit the blend for {T}")
     pcols = [f"p{i}" for i in range(M)]
-    tr_all = df[df["year"].isin(win)]
+    tr_all = df[df["year"].isin(win) & df["scored"]]
     out, params, fitted = [], [], []
     for sp, g in df[df["year"] == T].groupby("species", observed=True):
         tr = tr_all[tr_all["species"] == sp]
@@ -155,17 +166,40 @@ def blend_year(df, T, years_avail, cfg, M):
     return res, params
 
 
+def _override(pred: pd.DataFrame, runs_dir: Path, species_runs: dict, years) -> pd.DataFrame:
+    """Replace p for the species in species_runs by that run's prediction (backtest or forecast)."""
+    for sp, run in (species_runs or {}).items():
+        d = runs_dir / run
+        other = pd.concat([pd.read_csv(d / "backtest_predictions.csv", usecols=["species", "cell_id", "year", "p"]),
+                           *[pd.read_csv(f, usecols=["species", "cell_id", "year", "p"])
+                             for f in d.glob("forecast_*.csv")]], ignore_index=True)
+        other = other[(other["species"] == sp) & other["year"].isin(years)].set_index(["cell_id", "year"])["p"]
+        m = pred["species"] == sp
+        idx = pd.MultiIndex.from_frame(pred.loc[m, ["cell_id", "year"]])
+        p = other.reindex(idx).to_numpy()
+        if np.isnan(p).any():
+            raise ValueError(f"{run} has no prediction for {int(np.isnan(p).sum())} {sp} cell-years")
+        pred.loc[m, "p"] = p
+    return pred
+
+
 def run_blend(cfg: dict) -> Path:
     b = {"window": 3, "weights": True, "weight_step": 0.1, "calibrate": "slope", "penalty": 2.0,
-         "clip": True, "clips": [1e-4, 3e-4, 1e-3, 3e-3, 1e-2], **cfg["blend"]}
+         "clip": True, "clips": [1e-4, 3e-4, 1e-3, 3e-3, 1e-2], "shrink": 0.0, "min_records": 0,
+         "species_runs": {}, **cfg["blend"]}
     runs_dir = Path(cfg["output_dir"])
     names, fy = b["members"], cfg["forecast_year"]
     M = len(names)
     df = load_members(runs_dir, names, fy)
+    df["scored"] = scored_rows(df, cfg["data_dir"]).to_numpy()
     years_avail = sorted(y for y in df["year"].unique() if y != fy)
     eval_years = [y for y in cfg["backtest_years"] if y in years_avail]
     log(f"Blend '{cfg['run_name']}': {M} members {names}, window {b['window']}, "
         f"years available {years_avail[0]}-{years_avail[-1]}")
+
+    def score(preds):
+        p = _override(pd.concat(preds, ignore_index=True), runs_dir, b["species_runs"], eval_years)
+        return score_predictions(p[p["scored"]]).groupby("year")["deviance"].mean()
 
     # Every combination of the three steps, scored on the evaluation years.
     variants = []
@@ -173,9 +207,7 @@ def run_blend(cfg: dict) -> Path:
         v = {**b, "weights": wts, "calibrate": cal, "clip": clip}
         if not clip:
             v["clips"] = [cfg["clip"][0]]
-        preds = [blend_year(df, T, years_avail, v, M)[0] for T in eval_years]
-        s = score_predictions(pd.concat(preds, ignore_index=True))
-        by_year = s.groupby("year")["deviance"].mean()
+        by_year = score([blend_year(df, T, years_avail, v, M)[0] for T in eval_years])
         variants.append({"weights": wts, "calibrate": cal, "clip": clip,
                          **{f"dev_{y}": by_year.get(y) for y in eval_years},
                          "mean_2021_23": by_year.reindex([2021, 2022, 2023]).mean(),
@@ -192,19 +224,13 @@ def run_blend(cfg: dict) -> Path:
         r, p = blend_year(df, T, years_avail, b, M)
         preds.append(r)
         params += p
-    allp = pd.concat(preds, ignore_index=True)
+    allp = _override(pd.concat(preds, ignore_index=True), runs_dir, b["species_runs"], [*eval_years, fy])
     pd.DataFrame(params).assign(**{"members": ",".join(names)}).to_csv(out / "blend_params.csv", index=False)
     cols = ["species", "resolution", "cell_id", "region", "lon", "lat", "year", "target_inside"]
     bt = allp[allp["year"] != fy]
     bt[cols + ["y", "p"]].to_csv(out / "backtest_predictions.csv", index=False)
-    scores = score_predictions(bt)
-    scores.to_csv(out / "backtest_scores.csv", index=False)
-    summary = summarise(scores)
-    summary.to_csv(out / "backtest_summary.csv")
+    summary = write_scores(bt, out, cfg["data_dir"])
     _print_summary("Blend backtest (mean over years):", summary)
-    inside = bt[(bt["resolution"] == 10) & bt["target_inside"]]
-    if len(inside):
-        score_predictions(inside).to_csv(out / "backtest_scores_inside.csv", index=False)
     fc = allp[allp["year"] == fy]
     fc[cols + ["p"]].to_csv(out / f"forecast_{fy}.csv", index=False)
 
@@ -220,6 +246,14 @@ def run_blend(cfg: dict) -> Path:
         sub[col] = p.reindex(sub[idc]).to_numpy()
         if sub[col].isna().any():
             raise ValueError(f"{f.name}: {sub[col].isna().sum()} cells have no blended probability")
+        if idc == "cell_10km":       # the cells the organisers score (more than half in the region)
+            from .config import SPECIES_REGIONS
+            from .data import scored_cells_10km
+            flag = sub[idc].isin(scored_cells_10km(cfg["data_dir"], SPECIES_REGIONS[sp]))
+            if "in_region" in sub:
+                sub["in_region"] = flag
+            else:
+                sub.insert(sub.columns.get_loc("grid_ids_5km") + 1, "in_region", flag)
         sub.to_csv(out / "submission" / f.name, index=False)
 
     run_cfg = {"run_name": cfg["run_name"], "model": {"name": "blend", "pooled": True, "params": b},

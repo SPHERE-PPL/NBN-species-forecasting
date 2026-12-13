@@ -31,7 +31,8 @@ Outputs (the organisers' *_processed.csv files are left untouched):
 - data/NBN-atlas/species/<Species>/<species>_processed_5km_v2.csv
 - data/NBN-atlas/species/<Species>/<species>_processed_10km_v2.csv
 - data/grids/grid_5km_to_10km.csv   one row per 5 km cell
-- data/grids/cells_10km.csv         one row per 10 km cell, with target-region flags
+- data/grids/cells_10km.csv         one row per 10 km cell, with target-region flags (touches_, inside_,
+                                    and majority_: more than half of its area in the region, the organisers' rule)
 - data/processed_v2_funnel.csv      records kept after each step
 
 10 km cells follow the organisers' method (b): a 10 km grid laid from the lower-left
@@ -141,6 +142,14 @@ def build_lookups(grid: gpd.GeoDataFrame, x0: float, y0: float) -> tuple[pd.Data
         cells[f"n_cells_5km_{slug(r)}"] = n
         cells[f"touches_{slug(r)}"] = n > 0
         cells[f"inside_{slug(r)}"] = (n > 0) & (n == cells["n_cells_5km_with_region"])
+    # The organisers' rule (issue #2, 2026-12-09): a 10 km cell is in a region if more than 50%
+    # of its area is. Area in the region = area of its 5 km cells with that Region (a few
+    # coastal 5 km cells are clipped, so this is not just 25 km2 per cell).
+    area = grid.assign(_a=grid.geometry.area / 1e6)
+    for r in TARGET_REGIONS:
+        a = area[area["Region"] == r].groupby("cell_10km")["_a"].sum().reindex(cells.index, fill_value=0.0)
+        cells[f"area_km2_{slug(r)}"] = a.round(3)
+        cells[f"majority_{slug(r)}"] = a > 0.5 * (CELL_10KM / 1000) ** 2
     return lookup, cells.reset_index()
 
 

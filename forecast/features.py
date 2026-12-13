@@ -501,6 +501,32 @@ def rrate(pc, s, t, params):
     return out
 
 
+@feature_group("taxrate")
+def taxrate(pc, s, t, params):
+    """Reporting rate against all NBN recording of the species' taxon group (bats, terrestrial
+    mammals, moths, ...), not just the nine contest species as in `rrate`: the share of years
+    with any record of the group in which the species was recorded, and the species' share of
+    the group's records. A much broader measure of whether anyone who would have reported it
+    was looking. NaN where the group has no record in the window."""
+    i = pc.ds.year_index(t)
+    group = TAXON_GROUP[pc.ds.species[s]]
+    key = f"taxrate_cs_{group}"
+    if key not in pc._extras:
+        te = np.nan_to_num(pc.taxon_effort(group), nan=0.0)          # [C, Y] group records
+        z = np.zeros((len(te), 1))
+        pc._extras[key] = (np.concatenate([z, (te > 0).cumsum(1)], axis=1),
+                           np.concatenate([z, te.cumsum(1)], axis=1))
+    years_cs, recs_cs = pc._extras[key]
+    out = {}
+    with np.errstate(invalid="ignore", divide="ignore"):
+        for w in params["windows"]:
+            yrs = pc.window(years_cs, i, w)
+            out[f"taxrate__years_{w}y"] = np.where(yrs > 0, pc.window(pc.occ_cs[s], i, w) / yrs, np.nan).astype(np.float32)
+            recs = pc.window(recs_cs, i, w)
+            out[f"taxrate__records_{w}y"] = np.where(recs > 0, pc.window(pc.cnt_cs[s], i, w) / recs, np.nan).astype(np.float32)
+    return out
+
+
 @feature_group("climlag")
 def climlag(pc, s, t, params):
     """Lagged and cumulative climate (ecological memory): the year before last, the mean of the last

@@ -16,8 +16,8 @@ import pandas as pd
 import yaml
 
 from .config import REPO_ROOT, SPECIES_REGIONS, SPECIES_RESOLUTION_KM
-from .data import data_options, load_dataset
-from .evaluate import score_predictions, summarise
+from .data import data_options, load_dataset, scored_cells_10km
+from .evaluate import score_predictions, scored_rows, summarise
 from .features import Precomputed, build_panel, select_columns
 from .models import make_model
 
@@ -206,13 +206,14 @@ def fit_predict(cfg, panel: Panel, last_train_year: int, predict_year: int,
     return pd.concat(out, ignore_index=True)
 
 
-def write_submission(forecast: pd.DataFrame, panels: list[Panel], out_dir: Path, year: int) -> list[Path]:
+def write_submission(forecast: pd.DataFrame, panels: list[Panel], out_dir: Path, year: int, data_dir) -> list[Path]:
     """One CSV per species (submission/forecast_<species>_<year>_<Region>.csv).
 
     5 km species follow the organisers' template. 10 km species get one row per 10 km cell
-    (issue #2): cell_10km is our id (the organisers have published none), grid_ids_5km lists
-    the contest 5 km cells inside it, and lon/lat is the cell centre. Region is always the
-    species' target region, also for border cells whose majority region is another.
+    (issue #2): cell_10km is the cell's number in st_make_grid(uk_grid_5km, cellsize = 10000),
+    as the organisers asked; grid_ids_5km lists the contest 5 km cells inside it, and lon/lat
+    is the cell centre. Rows cover every 10 km cell touching the region; in_region marks the
+    ones with more than half their area in it, which the organisers score.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     children = {p.resolution: p.cells.set_index("cell_id").get("grid_ids_5km") for p in panels}
@@ -221,7 +222,8 @@ def write_submission(forecast: pd.DataFrame, panels: list[Panel], out_dir: Path,
         region = SPECIES_REGIONS[str(sp)]
         ids = g["cell_id"].to_numpy()
         if int(g["resolution"].iloc[0]) == 10:
-            head = {"cell_10km": ids, "grid_ids_5km": children[10].reindex(ids).to_numpy()}
+            head = {"cell_10km": ids, "grid_ids_5km": children[10].reindex(ids).to_numpy(),
+                    "in_region": np.isin(ids, list(scored_cells_10km(data_dir, region)))}
         else:
             head = {"grid_id": ids}
         df = pd.DataFrame({
@@ -236,6 +238,19 @@ def write_submission(forecast: pd.DataFrame, panels: list[Panel], out_dir: Path,
         df.to_csv(path, index=False)
         paths.append(path)
     return paths
+
+
+def write_scores(pred: pd.DataFrame, out: Path, data_dir) -> pd.DataFrame:
+    """backtest_scores.csv and backtest_summary.csv on the cells the contest scores (for 10 km
+    species: more than half the cell in the region), and backtest_scores_touching.csv on every
+    cell predicted (10 km cells touching the region). Returns the summary."""
+    scores = score_predictions(pred[scored_rows(pred, data_dir)])
+    scores.to_csv(out / "backtest_scores.csv", index=False)
+    score_predictions(pred).to_csv(out / "backtest_scores_touching.csv", index=False)
+    (out / "backtest_scores_inside.csv").unlink(missing_ok=True)     # the old "inside" rule
+    summary = summarise(scores)
+    summary.to_csv(out / "backtest_summary.csv")
+    return summary
 
 
 def _print_summary(title: str, summary: pd.DataFrame) -> None:
@@ -273,22 +288,8 @@ def run(cfg: dict, backtest: bool = True, publish: bool = False) -> Path:
             log(f"Backtest {T}: done in {time.time() - t0:.0f}s")
         pred = pd.concat(preds, ignore_index=True)
         pred.to_csv(out / "backtest_predictions.csv", index=False)
-        scores = score_predictions(pred)
-        scores.to_csv(out / "backtest_scores.csv", index=False)
-        summary = summarise(scores)
-        summary.to_csv(out / "backtest_summary.csv")
-        _print_summary(f"Backtest (mean over years; deviance summed over target cells; "
-                       f"10 km border rule: {cfg['grid_10km']['border_rule']}):", summary)
-
-        # The organisers have not said which border cells they score, so 10 km species are
-        # also scored on the cells fully inside the region (a subset of "touching").
-        inside = pred[(pred["resolution"] == 10) & pred["target_inside"]]
-        if len(inside) and cfg["grid_10km"]["border_rule"] != "inside":
-            scores_in = score_predictions(inside)
-            scores_in.to_csv(out / "backtest_scores_inside.csv", index=False)
-            mixed = pd.concat([scores[scores["resolution"] != 10], scores_in], ignore_index=True)
-            _print_summary("Same backtest with the inside border rule for 10 km species:",
-                           summarise(mixed).loc[[*scores_in["species"].unique(), "MEAN (all species)"]])
+        summary = write_scores(pred, out, cfg["data_dir"])
+        _print_summary("Backtest (mean over years; deviance summed over the scored target cells):", summary)
 
     fy = cfg["forecast_year"]
     importances: list = []
@@ -299,7 +300,7 @@ def run(cfg: dict, backtest: bool = True, publish: bool = False) -> Path:
         imp = pd.DataFrame({name: s for name, s in importances})
         imp["mean"] = imp.mean(axis=1)
         imp.sort_values("mean", ascending=False).to_csv(out / "feature_importances.csv")
-    paths = write_submission(forecast, panels, out / "submission", fy)
+    paths = write_submission(forecast, panels, out / "submission", fy, cfg["data_dir"])
     log(f"Forecast {fy}: wrote {len(paths)} files to {out / 'submission'}")
 
     if publish:

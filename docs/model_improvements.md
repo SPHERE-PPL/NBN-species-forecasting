@@ -11,6 +11,9 @@ tuning chose on; 2024–2025 were never used to choose anything and are the hone
 
 ## Result
 
+Sections 1–8 score Osprey and Adder on every 10 km cell touching the region, as before the
+organisers' 9 December answer. Section 9 and `submission/report.md` use the scored cells only.
+
 | Run | What it is | 2021–23 | 2024–25 | 2021–25 |
 |---|---|---|---|---|
 | `bm_hgb` | the shared model, `hgb_taxeff` | 284.85 | 276.51 | 281.51 |
@@ -125,6 +128,40 @@ Puffin's target is the South East, where it does not breed: 16 recorded cell-yea
 against 700 for Pipistrelle, so even a perfect Puffin forecast changes the mean by about 0.1.
 A fixed coastal rate would be slightly better than the model (which puts 8% on the 2022
 record's cell) but was not worth the code.
+
+## 9. Final changes (12 December): scored cells, steadier weights, Puffin constant
+
+From here on, nothing is chosen on 2024–2025; it is only reported.
+
+- **Scored cells.** The organisers score a 10 km cell if more than half its area is in the
+  region (177 South East, 724 Scotland cells). All runs were rescored from their saved
+  predictions (`python -m forecast rescore`); the blend fits its weights on these cells. The
+  submission still lists every touching cell, with `in_region` marking the scored ones.
+- **Weights pulled 25% towards equal** (`blend.shrink: 0.25`). On 2021–2023: 270.90 with no
+  shrinkage, 270.77 at 25%, 271.01 at 50%, 272.60 for equal weights; using equal weights only
+  when the window has fewer than 50 records tied (270.76). Shrinkage was kept because it is the
+  simpler rule. (2024–2025, not used to choose: 263.55 → 263.23.)
+- **Puffin from the prevalence baseline** (`blend.species_runs`). On 2021–2023 the constant
+  scored 6.13 against 6.84 for the blend; it adds 0.08 to the 2021–2023 mean.
+- **`taxrate`, a reporting rate against all NBN records of the species' taxon group** (instead
+  of `rrate`'s nine contest species). One model per species, 2021–2023 (`outputs/experiments/
+  evaluate.csv`; 10 km species on touching cells): with history alone 303.25, against 307.33 with
+  `rrate` and 308.73 without either; on the full feature set 291.32, against 290.50 with `rrate`
+  and 291.25 without (Pipistrelle +7.0, Otter +3.1, Newt −3.4). A better denominator, but no gain
+  once effort and neighbours are in the model, so it stays a candidate group, not used.
+
+| Run (scored cells) | 2021–23 | 2024–25 | 2021–25 |
+|---|---|---|---|
+| prevalence | 389.48 | 375.83 | 384.02 |
+| persistence | 292.70 | 282.62 | 288.67 |
+| `bm_hgb_mixed3` (best single run) | 271.74 | 265.14 | 269.10 |
+| **`blend_all`** | **270.77** | **263.23** | **267.75** |
+
+On the contest score the blend beats `bm_hgb_mixed3` by 0.50% over 2021–2025 (block bootstrap
+95% interval −1.06% to +0.09%) and by 0.72% on 2024–2025 (−1.26% to −0.17%)
+(`outputs/experiments/uncertainty/blend_vs_hgb/`, the `contest` rows). The `mean` rows there
+average each species' percentage change, which lets Puffin and Jersey tiger outweigh the large
+species; they are not the contest score.
 
 ## Not tried
 

@@ -155,7 +155,7 @@ def fig_skill(runs, styles, out: Path):
         ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
         ax.set_xlabel("Deviance reduction vs prevalence baseline (higher is better)")
         mean = table.mean()
-        title = f"Best mean skill: {mean.idxmax()} ({mean.max():.0%} lower deviance than prevalence)"
+        title = f"Best mean skill: {mean.idxmax()} (species average {mean.max():.0%} lower deviance than prevalence)"
     else:
         ax.set_xlabel("Mean backtest deviance (lower is better)")
         title = "Backtest deviance by species"

@@ -4,6 +4,7 @@
     python -m forecast select --config configs/select_hgb.yaml        # per-species feature-group search
     python -m forecast list-features [--config ...]
     python -m forecast compare outputs/runs/*
+    python -m forecast rescore [runs ...]                          # rescore saved backtests (contest cells)
     python -m forecast plot [runs ...] [--out outputs/figures]
     python -m forecast dashboard [runs ...] [--out outputs/dashboard.html]
 """
@@ -68,6 +69,10 @@ def main(argv=None):
     p_cmp = sub.add_parser("compare", help="compare backtest summaries of finished runs")
     p_cmp.add_argument("runs", nargs="+", help="run folders, e.g. outputs/runs/*")
 
+    p_rescore = sub.add_parser("rescore", help="rewrite backtest scores of finished runs on the cells the contest scores")
+    p_rescore.add_argument("runs", nargs="*", help="run folders (default: every folder in outputs/runs)")
+    p_rescore.add_argument("--data-dir")
+
     p_plot = sub.add_parser("plot", help="save PNG figures for finished runs")
     p_plot.add_argument("runs", nargs="*", help="run folders (default: every folder in outputs/runs)")
     p_plot.add_argument("--out", default="outputs/figures")
@@ -95,6 +100,18 @@ def main(argv=None):
             from .dashboard import build_dashboard
             path = build_dashboard(runs, cfg["data_dir"], out)
             print(f"Wrote {path} ({path.stat().st_size / 1e6:.1f} MB)")
+        return
+
+    if args.cmd == "rescore":
+        from .config import REPO_ROOT
+        from .pipeline import write_scores
+        cfg = load_config(data_dir=args.data_dir)
+        runs = args.runs or sorted(str(p) for p in (REPO_ROOT / "outputs" / "runs").glob("*") if p.is_dir())
+        for r in runs:
+            f = Path(r) / "backtest_predictions.csv"
+            if f.exists():
+                s = write_scores(pd.read_csv(f), Path(r), cfg["data_dir"])
+                print(f"{Path(r).name}: {s.loc['MEAN (all species)', 'deviance']:.2f}")
         return
 
     if args.cmd == "compare":

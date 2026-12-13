@@ -29,3 +29,7 @@ $PY -m forecast run -c configs/hgb_taxeff.yaml -c $M -s run_name=bm_hgb_growth \
 # 3. Blends (scored 2021-2025, each year fitted on the three years before it).
 $PY -m forecast blend -c configs/blend_calibrate.yaml
 $PY -m forecast blend -c configs/blend_all.yaml
+
+# 4. Rescore every run on the cells the contest scores, check the blend's submission files.
+$PY -m forecast rescore
+$PY code/check_submission.py outputs/runs/blend_all/submission

@@ -45,7 +45,7 @@ The organisers model and validate *Pandion haliaetus* (Osprey, Scotland) and *Vi
 
 **The 10 km grid.** The organisers asked for 10 km cells built from the contest grid, not the British National Grid: each is a 2 × 2 block of `uk_grid_5km.gpkg` cells, counted from the gpkg's south-west corner. `data/grids/` holds the lookup tables, and `docs/data_processing_v2.md` explains how they are built.
 
-- `cell_10km` is our own id (the organisers have published none). The submission also lists each cell's 5 km children in `grid_ids_5km`.
+- `cell_10km` is the cell's number in `st_make_grid(uk_grid_5km, cellsize = 10000)` (row by row from the south-west corner, 66 columns), the id the organisers asked for in issue #2. The submission also lists each cell's 5 km children in `grid_ids_5km`.
 - A 10 km cell is used when at least one of its 5 km children has environment data: 2,674 cells.
 - Environment is the mean over those children; `elevation_range` takes the maximum, since a range cannot be averaged.
 - `region` is the region of most children. Neighbours are the 8 surrounding 10 km cells.
@@ -57,11 +57,11 @@ The organisers model and validate *Pandion haliaetus* (Osprey, Scotland) and *Vi
 
 **Models.** Each resolution gets its own feature panel and models. With `model.pooled: true`, the seven 5 km species share one model and Osprey and Adder share another.
 
-**Two open questions**, both set in `grid_10km` in the config:
+**Border cells.** The organisers score a 10 km cell for a region if more than 50% of its area is in it (issue #2, 9 December): South East 177 cells, Scotland 724. `cells_10km.csv` has this as `majority_<region>`, with the area in `area_km2_<region>`. Forecasts and backtests cover every cell touching the region, a superset, so no scored cell can be missing; the submission's `in_region` column marks the scored ones, and every score (`backtest_scores.csv`, the blend, the dashboard, `uncertainty`) uses only those (`evaluate.scored_rows`). `backtest_scores_touching.csv` scores every predicted cell. `python -m forecast rescore` rewrites the scores of finished runs from their saved predictions.
 
 | Option | Default | Choices |
 |---|---|---|
-| `border_rule` | `touching` | Which 10 km cells are scored and submitted. `touching`: any 5 km child in the target region (South East 227, Scotland 907). `inside`: every child that has a region is in it (189, 899). `touching` is the superset, so the submission covers both |
+| `border_rule` | `touching` | Which 10 km cells are predicted and written to the submission. `touching`: any 5 km child in the target region (South East 227, Scotland 907). `majority`: the organisers' scored cells (177, 724). `inside`: every child that has a region is in it (189, 899) |
 | `include_off_grid` | `false` | Whether records inside a 10 km cell but in no 5 km cell count. The organisers' R script joins records to 5 km cells first, which drops them. Including them raises recorded target cell-years for 2021–2025 from 308 to 324 (Adder) and from 864 to 929 (Osprey) |
 
 **Maps.** `plot` and `dashboard` draw Osprey and Adder on the 10 km cells they are scored on.
@@ -145,7 +145,9 @@ Skill comparisons need a `prevalence` run. The dashboard needs no internet conne
 
 For each backtest year T (default 2021–2025), the model trains on label years from `train_start` to T-1. It then predicts **every cell in the species' target region** for year T. A cell counts as 1 if the species was recorded there that year, and 0 otherwise. The score is binomial deviance summed over those cells. The headline number is the mean over years per species, then the equal-weight mean across the nine species, which is what the contest uses.
 
-Osprey and Adder are scored on 10 km cells, chosen by `grid_10km.border_rule`. Their deviance is summed over far fewer cells than at 5 km, so it cannot be compared with older 5 km runs of those species. The run also prints the 10 km scores under the other border rule.
+Osprey and Adder are scored on the 10 km cells with more than half their area in the region (the organisers' rule; see "Border cells" above). Their deviance is summed over far fewer cells than at 5 km, so it cannot be compared with older 5 km runs of those species. Scores before 12 December used every touching cell, so older numbers in the docs are higher for Osprey (907 cells against 724).
+
+Before committing a submission, run `python code/check_submission.py`: one file per species, the template columns, every target cell once, probabilities in (0, 1), and `in_region` on the 10 km files.
 
 Features for year t only use data up to t-1, and environment comes from `gridden_env_{t-1}.csv`.
 
@@ -180,6 +182,7 @@ Feature groups live in `forecast/features.py`, and each column is named `<group>
 | `recorders` | Distinct recorders and datasets per cell (contest raw records). Needs `extra_data/` |
 | `trend` | The label year |
 | `rrate` | Reporting rate: years and records of the species as a share of years and records of all nine species in the cell, over 3, 5 and 10 years (NaN where nothing was recorded) |
+| `taxrate` | Reporting rate against all NBN records of the species' taxon group (`extra_data/taxon_effort_5km.csv.gz`): share of years with a group record in which the species was recorded, and the species' share of the group's records, over 3, 5 and 10 years |
 | `landcover` | Share of the cell that is woodland, surface water, foreshore, urban, greenspace or national park; number of ponds (OS Open Zoomstack). Needs `extra_data/` |
 | `access` | Road length, all roads and major roads (OS Open Zoomstack); residents in 2021 (UKCEH). Needs `extra_data/` |
 | `protected` | Share of the cell inside an SSSI (England, Scotland, Wales). Needs `extra_data/` |
@@ -199,7 +202,8 @@ Choose groups with `features.groups`, then filter columns with globs in `feature
 ## Tuning, averaging and calibration
 
 - `python -m forecast tune -c configs/tune_hgb.yaml`: random search over model settings, chosen on 2021–2023, checked on 2024–2025 (`forecast/tune.py`).
-- `python -m forecast blend -c configs/blend_all.yaml`: per-species weighted average of finished runs, optionally calibrated; each year's weights are fitted on the three years before it (`forecast/blend.py`). The output is an ordinary run folder with scores and submission files.
+- `python -m forecast blend -c configs/blend_all.yaml`: per-species weighted average of finished runs, optionally calibrated; each year's weights are fitted on the three years before it (`forecast/blend.py`). `blend.shrink` pulls the weights towards equal, `blend.min_records` falls back to equal weights for species with few records in the window, and `blend.species_runs` takes a species from one run instead (Puffin from `prevalence`). The output is an ordinary run folder with scores and submission files.
+- **2024–2025 is no longer used to choose anything** (from 12 December): new choices are made on 2021–2023 and 2024–2025 is only reported.
 - Model options: `model.recency_half_life` (weight recent training years more) and `model.detection: taxeff` (P(taxon group recorded) × P(species recorded | group recorded)).
 - `code/improve_models.sh` runs everything; results and what did not help are in `docs/model_improvements.md`.
 

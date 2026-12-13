@@ -103,7 +103,7 @@
   name: NBN Atlas records per 1 km square, by taxon group
   kind: external
   provider: NBN Atlas
-  groups: [taxeff]
+  groups: [taxeff, taxrate]
   files: [extra_data/taxon_effort_5km.csv.gz]
   accessed: 2026-12-08
   licence: Varies by dataset (as NBN Atlas); counts only, no records redistributed
