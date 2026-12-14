@@ -26,7 +26,7 @@ $PY -m forecast run -c configs/hgb_taxeff.yaml -c $M -c configs/clean_records.ya
 $PY -m forecast run -c configs/hgb_taxeff.yaml -c $M -s run_name=bm_hgb_growth \
     -s 'features.groups=[climate, landuse, terrain, soil, loc, hist, nbr, region, effort, taxeff, rivers, growth, species]'
 
-# Baselines. The blend takes Puffin from `prevalence` (blend.species_runs in configs/blend_all.yaml),
+# 2b. Baselines. The blend takes Puffin from `prevalence` (blend.species_runs in configs/blend_all.yaml),
 # and the report's Table 1 compares against `prevalence` and `persistence`.
 $PY -m forecast run -c configs/prevalence.yaml
 $PY -m forecast run -c configs/persistence.yaml
