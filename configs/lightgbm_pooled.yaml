@@ -1,0 +1,5 @@
+# Same as hgb_pooled but with LightGBM.
+run_name: lightgbm_pooled
+model:
+  name: lightgbm
+  pooled: true

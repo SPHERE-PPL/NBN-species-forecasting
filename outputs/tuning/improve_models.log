@@ -1,0 +1,200 @@
+[00:44:17] Tuning 'tune_hgb': 25 trials on [2021, 2022, 2023], best checked on [2024, 2025]
+[00:45:33]   trial  0: 284.87  (reference)  (76s)
+[00:47:14]   trial  1: 282.92  {'learning_rate': 0.08, 'max_iter': 500, 'max_leaf_nodes': 31, 'min_samples_leaf': 50, 'l2_regularization': 1.0, 'max_features': 0.3, 'model.recency_half_life': None}  (101s)
+[00:48:58]   trial  2: 285.87  {'learning_rate': 0.02, 'max_iter': 200, 'max_leaf_nodes': 63, 'min_samples_leaf': 200, 'l2_regularization': 10.0, 'max_features': 0.8, 'model.recency_half_life': 10}  (104s)
+[00:51:09]   trial  3: 288.93  {'learning_rate': 0.08, 'max_iter': 500, 'max_leaf_nodes': 31, 'min_samples_leaf': 100, 'l2_regularization': 3.0, 'max_features': 1.0, 'model.recency_half_life': 5}  (132s)
+[00:52:43]   trial  4: 283.59  {'learning_rate': 0.08, 'max_iter': 500, 'max_leaf_nodes': 15, 'min_samples_leaf': 50, 'l2_regularization': 10.0, 'max_features': 0.8, 'model.recency_half_life': None}  (94s)
+[00:54:49]   trial  5: 313.09  {'learning_rate': 0.08, 'max_iter': 500, 'max_leaf_nodes': 63, 'min_samples_leaf': 20, 'l2_regularization': 0.0, 'max_features': 1.0, 'model.recency_half_life': None}  (126s)
+[00:55:42]   trial  6: 285.59  {'learning_rate': 0.05, 'max_iter': 200, 'max_leaf_nodes': 15, 'min_samples_leaf': 100, 'l2_regularization': 1.0, 'max_features': 0.5, 'model.recency_half_life': None}  (53s)
+[00:57:05]   trial  7: 285.58  {'learning_rate': 0.02, 'max_iter': 200, 'max_leaf_nodes': 15, 'min_samples_leaf': 200, 'l2_regularization': 3.0, 'max_features': 0.8, 'model.recency_half_life': 5}  (83s)
+[01:00:16]   trial  8: 283.09  {'learning_rate': 0.05, 'max_iter': 800, 'max_leaf_nodes': 31, 'min_samples_leaf': 100, 'l2_regularization': 10.0, 'max_features': 1.0, 'model.recency_half_life': 20}  (191s)
+[01:03:13]   trial  9: 283.82  {'learning_rate': 0.03, 'max_iter': 500, 'max_leaf_nodes': 63, 'min_samples_leaf': 200, 'l2_regularization': 10.0, 'max_features': 0.8, 'model.recency_half_life': 10}  (177s)
+[01:06:06]   trial 10: 283.84  {'learning_rate': 0.03, 'max_iter': 800, 'max_leaf_nodes': 15, 'min_samples_leaf': 100, 'l2_regularization': 3.0, 'max_features': 1.0, 'model.recency_half_life': 10}  (173s)
+[01:07:29]   trial 11: 284.04  {'learning_rate': 0.03, 'max_iter': 300, 'max_leaf_nodes': 31, 'min_samples_leaf': 100, 'l2_regularization': 3.0, 'max_features': 1.0, 'model.recency_half_life': None}  (83s)
+[01:09:43]   trial 12: 288.87  {'learning_rate': 0.08, 'max_iter': 500, 'max_leaf_nodes': 31, 'min_samples_leaf': 200, 'l2_regularization': 3.0, 'max_features': 0.5, 'model.recency_half_life': 5}  (134s)
+[01:12:07]   trial 13: 285.02  {'learning_rate': 0.05, 'max_iter': 500, 'max_leaf_nodes': 31, 'min_samples_leaf': 50, 'l2_regularization': 10.0, 'max_features': 0.5, 'model.recency_half_life': 5}  (144s)
+[01:13:14]   trial 14: 286.20  {'learning_rate': 0.08, 'max_iter': 300, 'max_leaf_nodes': 15, 'min_samples_leaf': 200, 'l2_regularization': 3.0, 'max_features': 0.3, 'model.recency_half_life': None}  (67s)
+[01:16:31]   trial 15: 282.26  {'learning_rate': 0.03, 'max_iter': 800, 'max_leaf_nodes': 31, 'min_samples_leaf': 200, 'l2_regularization': 1.0, 'max_features': 0.3, 'model.recency_half_life': 20}  (197s)
+[01:17:21]   trial 16: 288.35  {'learning_rate': 0.08, 'max_iter': 200, 'max_leaf_nodes': 15, 'min_samples_leaf': 200, 'l2_regularization': 1.0, 'max_features': 0.8, 'model.recency_half_life': None}  (51s)
+[01:19:17]   trial 17: 285.68  {'learning_rate': 0.08, 'max_iter': 300, 'max_leaf_nodes': 63, 'min_samples_leaf': 200, 'l2_regularization': 3.0, 'max_features': 0.3, 'model.recency_half_life': 20}  (116s)
+[01:21:21]   trial 18: 284.02  {'learning_rate': 0.02, 'max_iter': 500, 'max_leaf_nodes': 31, 'min_samples_leaf': 400, 'l2_regularization': 0.0, 'max_features': 1.0, 'model.recency_half_life': None}  (124s)
+[01:24:08]   trial 19: 283.87  {'learning_rate': 0.05, 'max_iter': 500, 'max_leaf_nodes': 63, 'min_samples_leaf': 50, 'l2_regularization': 10.0, 'max_features': 0.8, 'model.recency_half_life': 20}  (166s)
+[01:27:35]   trial 20: 283.10  {'learning_rate': 0.02, 'max_iter': 800, 'max_leaf_nodes': 63, 'min_samples_leaf': 20, 'l2_regularization': 1.0, 'max_features': 0.8, 'model.recency_half_life': None}  (207s)
+[01:30:17]   trial 21: 289.40  {'learning_rate': 0.05, 'max_iter': 500, 'max_leaf_nodes': 63, 'min_samples_leaf': 400, 'l2_regularization': 1.0, 'max_features': 0.5, 'model.recency_half_life': 5}  (162s)
+[01:31:41]   trial 22: 283.58  {'learning_rate': 0.08, 'max_iter': 200, 'max_leaf_nodes': 31, 'min_samples_leaf': 20, 'l2_regularization': 1.0, 'max_features': 1.0, 'model.recency_half_life': 10}  (84s)
+[01:34:57]   trial 23: 283.06  {'learning_rate': 0.03, 'max_iter': 800, 'max_leaf_nodes': 31, 'min_samples_leaf': 400, 'l2_regularization': 0.0, 'max_features': 0.5, 'model.recency_half_life': 20}  (196s)
+[01:36:40]   trial 24: 285.13  {'learning_rate': 0.08, 'max_iter': 300, 'max_leaf_nodes': 31, 'min_samples_leaf': 100, 'l2_regularization': 3.0, 'max_features': 0.3, 'model.recency_half_life': 20}  (104s)
+[01:40:05] Best trial 15: search 284.87 -> 282.26, holdout 276.61 -> 277.48 (kept reference)
+[01:40:05] Wrote /home/emma/Documents/NBN-species-forecasting/configs/hgb_tuned.yaml
+[01:40:06] Run 'bm_hgb': model=hgb pooled=True species=9 border_rule=touching
+[01:41:28] Panel 5 km (7 species): 1,824,039 rows x 76 features
+[01:41:28] Panel 10 km (2 species): 144,396 rows x 76 features
+[01:41:49] Backtest 2018: done in 20s
+[01:42:10] Backtest 2019: done in 22s
+[01:42:33] Backtest 2020: done in 23s
+[01:42:58] Backtest 2021: done in 24s
+[01:43:23] Backtest 2022: done in 25s
+[01:43:49] Backtest 2023: done in 27s
+[01:44:17] Backtest 2024: done in 28s
+[01:44:46] Backtest 2025: done in 29s
+
+Backtest (mean over years; deviance summed over target cells; 10 km border rule: touching):
+                           deviance   auc  n_recorded  mean_p
+species                                                      
+Euplagia_quadripunctaria    220.218 0.894      42.250   0.072
+Fratercula_arctica            4.912 0.869       0.250   0.001
+Haliaeetus_albicilla         70.488 0.918       9.375   0.011
+Lutra_lutra                 297.757 0.837      49.000   0.071
+Pandion_haliaetus           444.757 0.923     155.875   0.171
+Pipistrellus_pipistrellus   705.914 0.774     182.375   0.221
+Sciurus_vulgaris             46.885 0.937      14.875   0.022
+Triturus_cristatus          494.622 0.772      84.125   0.156
+Vipera_berus                130.600 0.932      59.625   0.250
+MEAN (all species)          268.461 0.873      66.417   0.108
+
+Same backtest with the inside border rule for 10 km species:
+                    deviance   auc  n_recorded  mean_p
+species                                               
+Pandion_haliaetus    439.056 0.924     154.625   0.171
+Vipera_berus         116.320 0.926      52.500   0.268
+MEAN (all species)   266.241 0.872      65.486   0.110
+[01:45:17] Forecast 2026: wrote 9 files to /home/emma/Documents/NBN-species-forecasting/outputs/runs/bm_hgb/submission
+[01:45:18] Run 'bm_hgb_tuned': model=hgb pooled=True species=9 border_rule=touching
+[01:46:44] Panel 5 km (7 species): 1,824,039 rows x 76 features
+[01:46:44] Panel 10 km (2 species): 144,396 rows x 76 features
+[01:47:05] Backtest 2018: done in 20s
+[01:47:26] Backtest 2019: done in 22s
+[01:47:49] Backtest 2020: done in 23s
+[01:48:13] Backtest 2021: done in 24s
+[01:48:38] Backtest 2022: done in 25s
+[01:49:04] Backtest 2023: done in 26s
+[01:49:32] Backtest 2024: done in 28s
+[01:50:01] Backtest 2025: done in 30s
+
+Backtest (mean over years; deviance summed over target cells; 10 km border rule: touching):
+                           deviance   auc  n_recorded  mean_p
+species                                                      
+Euplagia_quadripunctaria    220.218 0.894      42.250   0.072
+Fratercula_arctica            4.912 0.869       0.250   0.001
+Haliaeetus_albicilla         70.488 0.918       9.375   0.011
+Lutra_lutra                 297.757 0.837      49.000   0.071
+Pandion_haliaetus           444.757 0.923     155.875   0.171
+Pipistrellus_pipistrellus   705.914 0.774     182.375   0.221
+Sciurus_vulgaris             46.885 0.937      14.875   0.022
+Triturus_cristatus          494.622 0.772      84.125   0.156
+Vipera_berus                130.600 0.932      59.625   0.250
+MEAN (all species)          268.461 0.873      66.417   0.108
+
+Same backtest with the inside border rule for 10 km species:
+                    deviance   auc  n_recorded  mean_p
+species                                               
+Pandion_haliaetus    439.056 0.924     154.625   0.171
+Vipera_berus         116.320 0.926      52.500   0.268
+MEAN (all species)   266.241 0.872      65.486   0.110
+[01:50:32] Forecast 2026: wrote 9 files to /home/emma/Documents/NBN-species-forecasting/outputs/runs/bm_hgb_tuned/submission
+[01:50:33] Run 'bm_hgb_recency': model=hgb pooled=True species=9 border_rule=touching
+[01:51:56] Panel 5 km (7 species): 1,824,039 rows x 76 features
+[01:51:56] Panel 10 km (2 species): 144,396 rows x 76 features
+[01:52:24] Backtest 2018: done in 28s
+[01:52:54] Backtest 2019: done in 30s
+[01:53:26] Backtest 2020: done in 32s
+[01:54:00] Backtest 2021: done in 34s
+[01:54:35] Backtest 2022: done in 35s
+[01:55:11] Backtest 2023: done in 36s
+[01:55:50] Backtest 2024: done in 39s
+[01:56:30] Backtest 2025: done in 40s
+
+Backtest (mean over years; deviance summed over target cells; 10 km border rule: touching):
+                           deviance   auc  n_recorded  mean_p
+species                                                      
+Euplagia_quadripunctaria    218.573 0.896      42.250   0.073
+Fratercula_arctica            4.769 0.775       0.250   0.001
+Haliaeetus_albicilla         70.762 0.906       9.375   0.011
+Lutra_lutra                 297.667 0.834      49.000   0.072
+Pandion_haliaetus           450.468 0.922     155.875   0.170
+Pipistrellus_pipistrellus   706.272 0.775     182.375   0.226
+Sciurus_vulgaris             43.494 0.937      14.875   0.020
+Triturus_cristatus          484.379 0.784      84.125   0.159
+Vipera_berus                130.504 0.933      59.625   0.250
+MEAN (all species)          267.432 0.862      66.417   0.109
+
+Same backtest with the inside border rule for 10 km species:
+                    deviance   auc  n_recorded  mean_p
+species                                               
+Pandion_haliaetus    444.932 0.923     154.625   0.171
+Vipera_berus         116.372 0.927      52.500   0.267
+MEAN (all species)   265.247 0.862      65.486   0.111
+[01:57:12] Forecast 2026: wrote 9 files to /home/emma/Documents/NBN-species-forecasting/outputs/runs/bm_hgb_recency/submission
+[01:57:13] Run 'bm_hgb_detect': model=hgb pooled=True species=9 border_rule=touching
+[01:58:36] Panel 5 km (7 species): 1,824,039 rows x 76 features
+[01:58:36] Panel 10 km (2 species): 144,396 rows x 76 features
+[01:59:11] Backtest 2018: done in 35s
+[01:59:48] Backtest 2019: done in 37s
+[02:00:27] Backtest 2020: done in 39s
+[02:01:08] Backtest 2021: done in 41s
+[02:01:52] Backtest 2022: done in 44s
+[02:02:37] Backtest 2023: done in 46s
+[02:03:25] Backtest 2024: done in 48s
+[02:04:15] Backtest 2025: done in 50s
+
+Backtest (mean over years; deviance summed over target cells; 10 km border rule: touching):
+                           deviance   auc  n_recorded  mean_p
+species                                                      
+Euplagia_quadripunctaria    218.375 0.894      42.250   0.071
+Fratercula_arctica            4.657 0.893       0.250   0.001
+Haliaeetus_albicilla         71.086 0.914       9.375   0.012
+Lutra_lutra                 293.397 0.838      49.000   0.066
+Pandion_haliaetus           448.938 0.923     155.875   0.170
+Pipistrellus_pipistrellus   707.380 0.775     182.375   0.223
+Sciurus_vulgaris             43.350 0.940      14.875   0.020
+Triturus_cristatus          494.589 0.783      84.125   0.159
+Vipera_berus                131.305 0.931      59.625   0.253
+MEAN (all species)          268.120 0.877      66.417   0.108
+
+Same backtest with the inside border rule for 10 km species:
+                    deviance   auc  n_recorded  mean_p
+species                                               
+Pandion_haliaetus    443.476 0.923     154.625   0.171
+Vipera_berus         117.075 0.925      52.500   0.269
+MEAN (all species)   265.932 0.876      65.486   0.110
+[02:05:07] Forecast 2026: wrote 9 files to /home/emma/Documents/NBN-species-forecasting/outputs/runs/bm_hgb_detect/submission
+[02:05:08] Run 'bm_hgb_mixed3': model=hgb pooled=True species=9 border_rule=touching
+[02:06:34] Panel 5 km (7 species): 1,824,039 rows x 92 features
+[02:06:34] Panel 10 km (2 species): 144,396 rows x 76 features
+[02:07:04] Backtest 2018: done in 29s
+[02:07:34] Backtest 2019: done in 31s
+[02:08:07] Backtest 2020: done in 32s
+[02:08:42] Backtest 2021: done in 35s
+[02:09:19] Backtest 2022: done in 37s
+[02:09:58] Backtest 2023: done in 39s
+[02:10:38] Backtest 2024: done in 40s
+[02:11:19] Backtest 2025: done in 41s
+
+Backtest (mean over years; deviance summed over target cells; 10 km border rule: touching):
+                           deviance   auc  n_recorded  mean_p
+species                                                      
+Euplagia_quadripunctaria    220.075 0.913      42.250   0.062
+Fratercula_arctica            4.912 0.869       0.250   0.001
+Haliaeetus_albicilla         70.488 0.918       9.375   0.011
+Lutra_lutra                 284.811 0.850      49.000   0.058
+Pandion_haliaetus           444.757 0.923     155.875   0.171
+Pipistrellus_pipistrellus   705.914 0.774     182.375   0.221
+Sciurus_vulgaris             42.260 0.955      14.875   0.018
+Triturus_cristatus          494.622 0.772      84.125   0.156
+Vipera_berus                130.600 0.932      59.625   0.250
+MEAN (all species)          266.493 0.878      66.417   0.105
+
+Same backtest with the inside border rule for 10 km species:
+                    deviance   auc  n_recorded  mean_p
+species                                               
+Pandion_haliaetus    439.056 0.924     154.625   0.171
+Vipera_berus         116.320 0.926      52.500   0.268
+MEAN (all species)   264.273 0.878      65.486   0.107
+[02:12:03] Forecast 2026: wrote 9 files to /home/emma/Documents/NBN-species-forecasting/outputs/runs/bm_hgb_mixed3/submission
+[02:12:04] Run 'bm_lgbm': model=lightgbm pooled=True species=9 border_rule=touching
+[02:13:33] Panel 5 km (7 species): 1,824,039 rows x 76 features
+[02:13:33] Panel 10 km (2 species): 144,396 rows x 76 features
+[02:13:48] Backtest 2018: done in 15s
+[02:14:04] Backtest 2019: done in 16s
+[02:14:21] Backtest 2020: done in 17s
+code/improve_models.sh: line 19: 3441886 Segmentation fault      $PY -m forecast run -c configs/hgb_taxeff.yaml -c $M -s run_name=bm_lgbm -s model.name=lightgbm

@@ -1,0 +1,16 @@
+# Weighted average of the member runs, weights per species fitted on the three years before
+# each scored year (forecast/blend.py). Calibration is off: fitted on earlier years it made
+# every variant worse (outputs/runs/blend_all/variants.csv, docs/model_improvements.md).
+# bm_hgb_tuned is left out: tuning kept the default settings, so it equals bm_hgb.
+# bm_hgb_clean reads the cleaned records (configs/clean_records.yaml). bm_hgb_growth is left out:
+# it made the blend worse on 2024-2025 (docs/model_improvements.md).
+run_name: blend_all
+blend:
+  members: [bm_hgb, bm_hgb_recency, bm_hgb_detect, bm_hgb_mixed3, bm_hgb_t15, bm_lgbm, bm_rf, bm_hgb_clean]
+  calibrate: false
+  # Chosen on 2021-2023 only (2024-2025 is no longer used to choose anything):
+  # weights pulled 25% towards equal (2021-23: 270.90 -> 270.77; equal weights below 50 window
+  # records tied at 270.76), and Puffin from the prevalence baseline, which beat the blend on
+  # 2021-23 (6.13 against 6.84): it has almost no South East records.
+  shrink: 0.25
+  species_runs: {Fratercula_arctica: prevalence}

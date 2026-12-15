@@ -1,0 +1,7 @@
+# One hgb model per species on the default groups: the start point of the feature search.
+run_name: hgb_per_species
+model:
+  name: hgb
+  pooled: false
+features:
+  groups: [climate, landuse, terrain, soil, loc, hist, nbr, region, effort]

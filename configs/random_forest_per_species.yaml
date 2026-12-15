@@ -1,0 +1,13 @@
+# Random forest, one model per species. The species one-hot columns are constant
+# within a species, so they are dropped.
+run_name: random_forest_per_species
+features:
+  groups: [climate, landuse, terrain, soil, loc, hist, nbr, region, effort]
+model:
+  name: random_forest
+  pooled: false
+  params:
+    n_estimators: 300
+    min_samples_leaf: 20    # fewer rows per model, so smaller leaves
+    max_features: 0.3
+    max_samples: 0.5

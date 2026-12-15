@@ -1,0 +1,3232 @@
+# Literature notes shown in the dashboard.
+#
+# Each point appears next to the figures it lists, and in the Literature tab.
+# Figure ids (see FIGS in dashboard_template.html):
+#   sp-records-map, sp-env-map, sp-overlay, sp-env-dist, sp-cells-year, sp-season, sp-uk-records
+#   bias-overview, bias-funnel, bias-precision, bias-hotspots, bias-effort, bias-datasets
+#   pred-profile, pred-candidates, scoring, pipeline
+# relevance (kept as a note): direct (same region, scale or data) | indirect (other region, scale or data)
+# topic: phenology | bias | climate | habitat | features | methods | dispersal | population
+#
+# Evidence axes, for feature selection.
+# Per paper:
+#   species_match: target (study of this species) | multi (several species, results for this one reported
+#                  separately) | other (results only for other species or pooled across species)
+#   region_match:  contest (inside the species' contest region: Scotland for Osprey, South East otherwise)
+#                  | uk (elsewhere in the UK) | mixed (UK and other countries) | outside_uk | null (not stated)
+#   scale:         site (< 1 km: pond, street, nest, transect) | landscape (1–10 km, like our cells)
+#                  | regional (> 10 km) | null (not applicable)
+# Per point:
+#   evidence: tested_predictor (the paper tested this variable statistically against the species'
+#             occurrence, activity or distribution) | mechanism (ecology or biology suggests it matters,
+#             not tested as a predictor) | data_bias (about records, detection or effort, not a predictor)
+#             | context (no modelling use)
+#   layers (optional): environment layers the point is about, each with
+#     match: same (the paper measured the same quantity as the layer; units, season or resolution may
+#            differ) | proxy (the paper measured something else; the layer is the nearest we have).
+#     The first layer is the one figure links switch to.
+# Per feature: evidence_points lists the point ids it is based on.
+#
+# Evidence strength is computed, not written here (forecast/eda_data.py, evidence_strength):
+#   tested_predictor: strong if species target/multi, region contest/uk/mixed and scale landscape/regional;
+#                     moderate if species target/multi and region or scale fits; weak otherwise.
+#   mechanism:        moderate if species target/multi and region contest/uk/mixed; weak otherwise.
+#   data_bias:        bias (use for bias handling, not as a predictor).   context: none.
+#   A feature's strength is the strongest among its evidence_points.
+# features[].closest (optional): existing data that measures something similar.
+#   layer: an environment layer (the Predictors map switches to it), or fig + label: a figure to open.
+#
+# What each part means (the dashboard labels them this way):
+#   points[].text     the paper's published finding, as reported by the authors
+#   points[].compare  our literature-informed interpretation for this project (not from the paper)
+#   features[]        proposed ML features; ideas only, not validated model predictors
+#
+# Required: id, short, title, pub_type, points (each with topic, title, text, compare, figures).
+#   figures may be [] when no dashboard figure fits.
+# pub_type: peer_reviewed_article | government_report | conference_proceedings | genome_article
+# core: true for the key papers of a species (highlighted). Default false.
+# verification_status: verified | partially_verified | unverified (default)
+#   verified = authors, year, title, venue and DOI checked against the publisher, Crossref or PubMed.
+# last_verified: YYYY-MM-DD of that check, or null.
+# region, period (optional): study region and study period. Unknown metadata: null, or [] for lists.
+# links: label free text; use DOI, PubMed, Publisher, GitHub, Dataset where they exist.
+
+- id: stephenson2025
+  short: Stephenson et al. 2025
+  authors: Stephenson, N., Pettorelli, N. & Early, R.
+  year: 2025
+  title: Occupancy of Urban Habitats by the Jersey Tiger Moth Is Revealed by Social Media Data but Not Traditional Monitoring
+  journal: Ecology and Evolution 15(3), e71086
+  doi: 10.1002/ece3.71086
+  pub_type: peer_reviewed_article
+  core: true
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: 12 European countries including the UK
+  period: 2000–2018
+  links:
+    - {label: DOI, url: "https://doi.org/10.1002/ece3.71086"}
+    - {label: Open access (Europe PMC), url: "https://europepmc.org/article/PMC/PMC11904309"}
+  species: [Euplagia_quadripunctaria]
+  relevance: indirect
+  relevance_note: 12 European countries at 2.5′ resolution, 2000–2018; not a South East England study.
+  species_match: target
+  region_match: mixed
+  scale: landscape
+  scope: >-
+    Jersey tiger moth records from GBIF (2,891), iNaturalist (1,057), Flickr (106) and Instagram (134)
+    across 12 European countries including the UK, 2000–2018.
+  methods: >-
+    BIOCLIM habitat-suitability models from 2000–2009 GBIF records, projected to 2010–2018.
+    Night-time light as the urbanisation measure. Binomial GLMMs per data source (2016–2018)
+    with recorder effort, habitat suitability and their interaction.
+  limitations: >-
+    One species. Recorder effort comes from a blackbird proxy, which may not reflect moth recording.
+    GLMM coefficients are only in the supplement. No expansion rate, colonisation dates or
+    temperature thresholds are reported.
+  read_note: >-
+    Main text read in full via Europe PMC (Wiley blocks automated reading).
+    Supplementary tables S2–S4 were not read.
+  points:
+    - id: flight-period
+      topic: phenology
+      evidence: mechanism
+      title: Adults fly July–September
+      text: >-
+        95% of non-larval GBIF sightings in the study area fell in July–September, so the authors
+        kept only July–September social-media records.
+      compare: >-
+        Check the monthly distribution. If NBN records also peak in July–September, most 2026 records
+        will be made late in the year and may reach NBN with a lag.
+      figures: [sp-season]
+    - id: urban-under-recorded
+      topic: bias
+      evidence: data_bias
+      layers: [{layer: anthrop_lu, match: proxy}]
+      title: Traditional monitoring under-records urban areas
+      text: >-
+        Most post-2009 GBIF records fell in more rural areas. Instagram records came from significantly
+        more urban places (night light, Tukey difference 1.82, p < 0.001). The authors conclude that
+        GBIF's low predicted occurrence in urban areas is "not necessarily trustworthy", and that
+        iNaturalist also under-records urban zones.
+      compare: >-
+        With the anthropogenic land use layer, does the recorded-cell distribution shift towards urban
+        cells or away from them? UK garden moth trapping could reverse the pattern the paper found.
+      figures: [sp-env-dist, sp-overlay]
+    - id: effort-drives-records
+      topic: bias
+      evidence: data_bias
+      title: Records follow recorder effort
+      text: >-
+        GBIF records were mostly where recorder effort was high, a "very strong" effect. iNaturalist
+        and Flickr records were also associated with high effort.
+      compare: >-
+        Compare with how closely each species' occupied cells per year follow the all-species effort proxy.
+      figures: [bias-effort]
+    - id: novelty-bias
+      topic: bias
+      evidence: data_bias
+      title: Novelty and media spikes inflate records
+      text: >-
+        Records may be inflated when a range-shifting species first arrives ("novelty bias"). GBIF
+        records rose in 2012–2013, which the authors link to the moth appearing on Channel Islands
+        postage stamps.
+      compare: >-
+        Read spikes in cells recorded per year with care: they can come from attention, not population change.
+        Records by dataset shows whether a spike comes from one survey or many recorders.
+      figures: [sp-cells-year, bias-datasets]
+    - id: climate-only-weak
+      topic: climate
+      evidence: tested_predictor
+      layers: [{layer: tasmax, match: same}, {layer: rainfall, match: same}]
+      title: Climate alone separates presences weakly
+      text: >-
+        A climate-only BIOCLIM model (flight-period mean and CV of maximum temperature, total and CV of
+        precipitation) reached a mean AUC of 0.649 ± 0.043 and a Boyce index of 0.523 ± 0.441.
+      compare: >-
+        Compare with the single-variable AUCs here. Flight-period (July–September) climate summaries are a
+        candidate feature; our grids are annual, so monthly climate data would be needed.
+      figures: [sp-env-dist, pred-candidates]
+    - id: climate-analogue
+      topic: climate
+      evidence: mechanism
+      title: Recent records stay within the historical climate range
+      text: >-
+        All post-2009 records lie within climate conditions analogous to the historical (2000–2009) range.
+      compare: >-
+        Compare the recorded-cell distribution for an early year range with a recent one: recent cells
+        should sit inside the earlier climate range.
+      figures: [sp-env-dist]
+    - id: effort-reference-species
+      topic: features
+      evidence: data_bias
+      title: Measure effort with a well-recorded reference species
+      text: >-
+        Recorder effort was measured as blackbird records per cell divided by its known breeding abundance.
+        The authors recommend one or more widespread, well-recorded species as a first step, and
+        Frescalo in the longer term.
+      compare: >-
+        Our effort features pool the nine target species only. A reference species downloaded from NBN
+        would be a cleaner effort covariate.
+      figures: [pred-candidates, bias-effort]
+    - id: night-light
+      topic: features
+      evidence: context
+      layers: [{layer: anthrop_lu, match: proxy}]
+      title: Night-time light as an urbanisation measure
+      text: Night-time light (square-root transformed) served as the urbanisation measure.
+      compare: A candidate predictor alongside, or instead of, anthrop_lu.
+      figures: [pred-candidates]
+  features:
+    - name: effort_reference_species
+      evidence_points: [effort-reference-species, effort-drives-records]
+      rationale: Records of a widespread, well-recorded reference species per cell and year, relative to its expected abundance.
+      status: needs_data
+      closest:
+        - fig: bias-effort
+          label: effort feature group
+          note: The pipeline's effort features count records of the nine target species, not of a reference species.
+    - name: flight_period_climate
+      evidence_points: [climate-only-weak]
+      rationale: July–September mean and CV of daily maximum temperature, and total and CV of rainfall.
+      status: needs_data (monthly climate)
+      closest:
+        - layer: tasmax
+          note: Annual mean, not July–September.
+        - layer: rainfall
+          note: Annual total, not July–September.
+    - name: night_light
+      evidence_points: [night-light, urban-under-recorded]
+      rationale: Night-time light intensity (e.g. VIIRS), square-root transformed.
+      status: needs_data
+      closest:
+        - layer: anthrop_lu
+          note: Share of anthropogenic land use; also measures urbanisation.
+
+# ---------------------------------------------------------------- Jersey tiger (continued)
+
+- id: lees2025
+  short: Lees et al. 2025 (genome)
+  authors: Lees, D. C., Holland, P. W. H. and consortium authors
+  year: 2025
+  title: The genome sequence of the Jersey Tiger moth, Euplagia quadripunctaria (Poda, 1761)
+  journal: Wellcome Open Research 10, 53
+  doi: 10.12688/wellcomeopenres.23666.1
+  pub_type: genome_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: null
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.12688/wellcomeopenres.23666.1"}
+    - {label: PubMed, url: "https://pubmed.ncbi.nlm.nih.gov/40027410/"}
+    - {label: Open access (Europe PMC), url: "https://europepmc.org/article/PMC/PMC11871433"}
+  species: [Euplagia_quadripunctaria]
+  relevance: indirect
+  relevance_note: A reference genome from one specimen; no distribution, habitat or occurrence data.
+  species_match: target
+  region_match: null
+  scale: null
+  scope: Genome assembly from one male specimen.
+  methods: Genome sequencing and chromosome-level assembly.
+  limitations: Says nothing about where the species lives or how its range changes.
+  read_note: Abstract read. Crossref lists the first two authors by name; the other authors are consortia.
+  points:
+    - id: genome-assembly
+      topic: methods
+      evidence: context
+      title: Chromosome-level reference genome
+      text: >-
+        The assembly is 668.40 Mb long, 99.6% of it in 31 chromosomal pseudomolecules including the
+        Z sex chromosome. The mitochondrial genome is 15.48 kb.
+      compare: >-
+        Not usable as a predictor. Background only, e.g. for future population-genetic work on where UK
+        colonists came from.
+      figures: []
+
+- id: manu2018
+  short: Manu et al. 2018
+  authors: Manu, M., Lotrean, N., Onete, M., Nicoară, R. & Bodescu, F.
+  year: 2018
+  title: "Monitoring of the Callimorpha (Euplagia) quadripunctaria (Poda, 1761) (Insecta: Lepidoptera) in the Măcin Mountains National Park (Romania)"
+  journal: >-
+    In: The novel results of the Institute of Biology Bucharest into fields of ecology, microbiology and
+    citobiology (58th Annual Scientific Session of the Institute of Biology Bucharest), pp. 73–97.
+    Ars Docendi, Bucharest. ISBN 978-606-998-044-6
+  doi: null
+  pub_type: conference_proceedings
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Măcin Mountains National Park, Dobrogea, south-east Romania
+  period: 2014–2015
+  links:
+    - {label: Publisher (PDF of the volume; article from p. 73), url: "https://www.ibiol.ro/sesiune/2018/Sesiune2018.pdf#page=75"}
+  species: [Euplagia_quadripunctaria]
+  relevance: indirect
+  relevance_note: One protected area in Romania; very few individuals.
+  species_match: target
+  region_match: outside_uk
+  scale: site
+  scope: Ten 1 km × 50 m day transects and four night light-trap points, surveyed in 2014 and 2015.
+  methods: >-
+    Transect counts and light traps, with air and soil temperature, humidity, cloud cover, wind, slope and
+    exposure recorded at each transect. Abundance, frequency, dominance, constancy and density indices.
+  limitations: >-
+    Only 10 individuals in two years (8 on transects, 2 at light traps), so habitat preferences rest on very
+    few observations. No statistical tests of habitat effects.
+  read_note: Full text read from the volume PDF (pp. 73–97).
+  points:
+    - id: forest-edge-riparian
+      topic: habitat
+      evidence: mechanism
+      layers: [{layer: nature_lu, match: proxy}, {layer: hurs, match: same}]
+      title: Forest edges near water, sunny and humid
+      text: >-
+        Found in four habitat types: deciduous forest edge with riparian area, forest edge alone, forest edge with
+        clearing, and forest edge with meadow. In 2014 it preferred forest edge with riparian area or clearing; in
+        2015 it was spread evenly. The authors conclude it prefers sunny, wind-free places with air humidity above
+        50%, close to water.
+      compare: >-
+        Our grids have no edge, riparian or humidity-near-water measures. Natural land use and relative humidity
+        are the nearest layers. Compare recorded and other cells on both.
+      figures: [sp-env-dist, sp-overlay]
+    - id: low-density
+      topic: population
+      evidence: data_bias
+      title: Very low densities
+      text: >-
+        Density was 1.6 individuals per 10 ha over 2014–2015 (1 per 10 ha in 2014, 0.6 in 2015). The population
+        was estimated at about 956 individuals over 5,974 ha of suitable habitat.
+      compare: >-
+        At such densities a species is easily missed. An unrecorded cell is weak evidence of absence, and
+        records will track recorder effort.
+      figures: [bias-effort]
+    - id: threats-forestry
+      topic: habitat
+      evidence: context
+      title: Pressures from forest roads, cutting, grazing and drought
+      text: >-
+        Main pressures were forest roads, tourism, drought, grazing and forest cutting. Future threats include
+        new roads and cuttings, fires, overgrazing, pest-control chemicals and blocking of water supply.
+      compare: Context only; none of these is mapped in our data.
+      figures: []
+  features:
+    - name: riparian_woodland_edge
+      evidence_points: [forest-edge-riparian]
+      rationale: Length of woodland edge next to water courses per cell.
+      status: needs_data
+      closest:
+        - layer: nature_lu
+          note: Share of natural land use; does not separate edges or riparian strips.
+
+- id: chrzanowski2013
+  short: Chrzanowski et al. 2013
+  authors: Chrzanowski, A., Mazur, A., Kuźmiński, R. & Łabędzki, A.
+  year: 2013
+  title: >-
+    Jersey tiger (Euplagia quadripunctaria (Poda, 1761)) (Arctiidae, Lepidoptera) biotope and the proposition
+    of protective measures on the territory administered by the State Forests National Holding (PGL) Lasy Państwowe
+  journal: Nauka Przyroda Technologie 7(4), #72
+  doi: null
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Forests administered by the State Forests National Holding, Poland
+  period: 2006–2007 (nature and forest inventory)
+  links:
+    - {label: Publisher (PDF), url: "https://www.npt.up-poznan.net/pub/art_7_72.pdf"}
+  species: [Euplagia_quadripunctaria]
+  relevance: indirect
+  relevance_note: Polish forests; descriptive, from an inventory.
+  species_match: target
+  region_match: outside_uk
+  scale: site
+  scope: 78 Jersey tiger locations found during the 2006–2007 State Forests nature and forest inventory.
+  methods: Descriptive summary of habitat and forest conditions at the inventory locations.
+  limitations: Descriptive percentages only; no comparison with unoccupied sites and no statistical model.
+  read_note: >-
+    Full text read from the publisher PDF (English). The PDF text drops Polish letters in author names;
+    names are given with them here.
+  points:
+    - id: forest-locations
+      topic: habitat
+      evidence: mechanism
+      layers: [{layer: nature_lu, match: proxy}]
+      title: Most locations in forest
+      text: 71% of the 78 locations were in typically forest environments.
+      compare: >-
+        In South East England the moth is also found in gardens and towns (see Stephenson et al. 2025), so
+        forest cover may matter less here. Compare natural land use in recorded and other cells.
+      figures: [sp-env-dist]
+    - id: hemp-agrimony
+      topic: habitat
+      evidence: mechanism
+      title: Hemp-agrimony is the main nectar plant
+      text: >-
+        Hemp-agrimony (Eupatorium cannabinum) was the most important nectar plant for adults at 57% of locations.
+        It grows on moderately fertile, humid to wet soils in sunny places, in alder, ash–alder and riparian forest.
+      compare: >-
+        No plant distribution layer is in the data. A hemp-agrimony occurrence layer (e.g. from BSBI) would be a
+        candidate predictor.
+      figures: [pred-candidates]
+    - id: forest-management
+      topic: habitat
+      evidence: context
+      title: Afforesting clearings is the main threat
+      text: >-
+        The authors list afforesting the refugia and recultivating clearings and gaps among the threats from
+        forest management.
+      compare: Context only.
+      figures: []
+  features:
+    - name: nectar_plant_presence
+      evidence_points: [hemp-agrimony]
+      rationale: Presence or frequency of hemp-agrimony per cell, from botanical records.
+      status: needs_data
+      closest: []
+
+- id: elger1969
+  short: Elger 1969
+  authors: Elger, R.
+  year: 1969
+  title: Freilandstudien zur Biologie und Ökologie von Panaxia quadripunctaria (Lepidoptera, Arctiidae) auf der Insel Rhodos
+  journal: Oecologia 2(2), 162–197
+  doi: 10.1007/BF00379158
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Rhodes, Greece
+  period: 15-month field study (dates not given in the summary)
+  links:
+    - {label: DOI, url: "https://doi.org/10.1007/BF00379158"}
+    - {label: PubMed, url: "https://pubmed.ncbi.nlm.nih.gov/28309325/"}
+  species: [Euplagia_quadripunctaria]
+  relevance: indirect
+  relevance_note: Mediterranean island population with mass aggregations; a different setting from South East England.
+  species_match: target
+  region_match: outside_uk
+  scale: site
+  scope: Mark–recapture field study on Rhodes, including the "Valley of Butterflies" at Petaloudes.
+  methods: Marking of adults; observations of habitats, microclimate and behaviour.
+  limitations: One island with an unusual aggregation behaviour.
+  read_note: >-
+    English summary read (Crossref/PubMed). The article is in German; the English title is
+    "Field study of the biology and ecology of Panaxia quadripunctaria on the island of Rhodes".
+  points:
+    - id: summer-aggregation
+      topic: phenology
+      evidence: mechanism
+      title: Adults migrate at night to a summer aggregation site
+      text: >-
+        Marked adults moved from their primary habitats to Petaloudes in June and July. In August the moth was found
+        only there; in September, after mating, adults returned to their primary habitats to lay eggs. Migrations
+        were at night and individual, not in groups.
+      compare: >-
+        The aggregation is specific to Rhodes. The useful part for us is the season: adults are active in mid to
+        late summer, in line with the July–September peak in Stephenson et al. 2025.
+      figures: [sp-season]
+    - id: microclimate-barrier
+      topic: climate
+      evidence: mechanism
+      title: Habitats differ from their surroundings in microclimate
+      text: >-
+        The moth's habitats differed markedly from their surroundings in climate and light. The author suggests the
+        daytime contrast acts as an ecological barrier; adults leave the habitats only at night.
+      compare: >-
+        Our climate layers are annual means on 1 km grids averaged to 5 or 10 km cells. They cannot show such
+        microclimates, which may be one reason climate variables separate recorded cells weakly.
+      figures: [sp-env-dist]
+
+# ---------------------------------------------------------------- Atlantic puffin
+
+- id: fayet2021
+  short: Fayet et al. 2021
+  authors: Fayet, A. L., Clucas, G. V., Anker-Nilssen, T., Syposz, M. & Hansen, E. S.
+  year: 2021
+  title: Local prey shortages drive foraging costs and breeding success in a declining seabird, the Atlantic puffin
+  journal: Journal of Animal Ecology 90(5), 1152–1164
+  doi: 10.1111/1365-2656.13442
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Four colonies in southern and northern Iceland, north-west Norway and Wales
+  period: One breeding season (year not given in the abstract)
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/1365-2656.13442"}
+    - {label: PubMed, url: "https://pubmed.ncbi.nlm.nih.gov/33748966/"}
+  species: [Fratercula_arctica]
+  relevance: indirect
+  relevance_note: Breeding colonies elsewhere; South East England has no puffin colony.
+  species_match: target
+  region_match: mixed
+  scale: regional
+  scope: Four puffin colonies with contrasting population trends.
+  methods: GPS tracking, camera traps and DNA metabarcoding of diet.
+  limitations: One year; colonies outside the contest region.
+  read_note: Abstract read.
+  points:
+    - id: foraging-range
+      topic: population
+      evidence: mechanism
+      title: Declining colonies forage much farther
+      text: >-
+        Declining colonies (southern Iceland, north-west Norway) had much larger foraging ranges, lower
+        chick-provisioning rates and a more diverse but probably less energy-dense diet than stable colonies
+        (northern Iceland, Wales). The authors attribute this to low prey availability near the colonies.
+      compare: >-
+        Puffin numbers depend on marine prey, which none of our land-based layers measure. In the South East the
+        species is mostly seen offshore or on passage, so land climate and land use are unlikely to predict it well.
+      figures: [sp-records-map, sp-env-dist]
+
+- id: harris2005
+  short: Harris et al. 2005
+  authors: Harris, M. P., Anker-Nilssen, T., McCleery, R. H., Erikstad, K. E., Shaw, D. N. & Grosbois, V.
+  year: 2005
+  title: Effect of wintering area and climate on the survival of adult Atlantic puffins Fratercula arctica in the eastern Atlantic
+  journal: Marine Ecology Progress Series 297, 283–296
+  doi: 10.3354/meps297283
+  pub_type: peer_reviewed_article
+  core: true
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Skomer (Wales), Isle of May and Fair Isle (Scotland), Røst and Hornøya (Norway)
+  period: 10–15 years per colony
+  links:
+    - {label: DOI, url: "https://doi.org/10.3354/meps297283"}
+    - {label: Open access (publisher PDF), url: "https://www.int-res.com/articles/meps2005/297/m297p283.pdf"}
+  species: [Fratercula_arctica]
+  relevance: indirect
+  relevance_note: Colony-level survival, not occurrence; no colony in South East England.
+  species_match: target
+  region_match: mixed
+  scale: regional
+  scope: Adult survival at five colonies with population trends from −3% to +11% a year.
+  methods: Capture–mark–recapture survival related to ringing recoveries and sea surface temperature.
+  limitations: Survival of breeding adults, not where birds are recorded.
+  read_note: Abstract read.
+  points:
+    - id: survival-similar
+      topic: population
+      evidence: context
+      title: Survival was similar across colonies with different trends
+      text: >-
+        Annual adult survival was virtually identical across the five colonies despite trends from −3% to +11% a
+        year, so differences in population growth were not driven by adult survival.
+      compare: Context for why colony trends differ; no direct use for cell occupancy.
+      figures: []
+    - id: sst-lag
+      topic: climate
+      evidence: tested_predictor
+      layers: [{layer: tasmax, match: proxy}]
+      title: Survival tracks sea temperature two years earlier
+      text: >-
+        In 4 of 5 colonies, survival correlated with sea surface temperature around the colony two years
+        earlier. The relationship matched the effect of sea temperature on recruitment of the main prey: lesser
+        sandeel, herring and capelin.
+      compare: >-
+        Sea surface temperature is not in our data; our temperature layers are over land. A lagged SST feature
+        for coastal cells is a candidate.
+      figures: [sp-env-dist, pred-candidates]
+  features:
+    - name: sst_lag2
+      evidence_points: [sst-lag]
+      rationale: Mean sea surface temperature near the cell two years before, as a proxy for prey availability.
+      status: needs_data
+      closest:
+        - layer: tasmax
+          note: Air temperature over land, not sea temperature.
+
+- id: landsem2023
+  short: Landsem et al. 2023
+  authors: Landsem, T. L., Yoccoz, N. G., Layton-Matthews, K., Hilde, C. H., Harris, M. P., Wanless, S., Daunt, F., Reiertsen, T. K., Erikstad, K. E. & Anker-Nilssen, T.
+  year: 2023
+  title: "Raising offspring increases ageing: Differences in senescence among three populations of a long-lived seabird, the Atlantic puffin"
+  journal: Journal of Animal Ecology 92(3), 774–785
+  doi: 10.1111/1365-2656.13884
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Isle of May (North Sea), Røst (Norwegian Sea) and Hornøya (Barents Sea)
+  period: 1990–2020
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/1365-2656.13884"}
+    - {label: PubMed, url: "https://pubmed.ncbi.nlm.nih.gov/36633069/"}
+  species: [Fratercula_arctica]
+  relevance: indirect
+  relevance_note: Demography of three colonies; no occurrence data.
+  species_match: target
+  region_match: mixed
+  scale: site
+  scope: 31 years of capture–mark–recapture data from three colonies.
+  methods: Survival models using time since first capture as an age proxy; productivity and winter NAO as covariates.
+  limitations: Colony-level demography; little direct use for cell-level occurrence forecasting.
+  read_note: Abstract read.
+  points:
+    - id: senescence-differs
+      topic: population
+      evidence: context
+      title: Ageing rates differ between colonies; no winter NAO effect
+      text: >-
+        Senescence rates differed among the three colonies, with no difference between sexes. There was no evidence
+        of a winter NAO effect. The least productive colony (Røst) aged slowest.
+      compare: The winter NAO had no effect here, so a NAO feature is unlikely to help. Context only.
+      figures: []
+
+# ---------------------------------------------------------------- White-tailed eagle
+
+- id: evans2010
+  short: Evans et al. 2010
+  authors: Evans, R. J., Pearce-Higgins, J., Whitfield, D. P., Grant, J. R., MacLennan, A. & Reid, R.
+  year: 2010
+  title: Comparative nest habitat characteristics of sympatric White-tailed Haliaeetus albicilla and Golden Eagles Aquila chrysaetos in western Scotland
+  journal: Bird Study 57(4), 473–482
+  doi: 10.1080/00063657.2010.489317
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Western Scotland
+  period: Nest surveys 2003–2005; occupancy change 1992–2003
+  links:
+    - {label: DOI, url: "https://doi.org/10.1080/00063657.2010.489317"}
+  species: [Haliaeetus_albicilla]
+  relevance: indirect
+  relevance_note: Scottish nest sites; the contest region is South East England.
+  species_match: multi
+  region_match: uk
+  scale: site
+  scope: White-tailed and golden eagle nest sites from national surveys.
+  methods: GIS measures around nests; binary logistic regression at two spatial scales.
+  limitations: Nest sites compared with golden eagle nests rather than with random locations.
+  read_note: Abstract read.
+  points:
+    - id: nest-low-wooded-water
+      topic: habitat
+      evidence: mechanism
+      layers: [{layer: mean_elevation, match: same}, {layer: nature_lu, match: proxy}]
+      title: Nests at lower altitude, in wooded places near open water
+      text: >-
+        White-tailed eagles nested at lower altitudes than golden eagles, in more wooded habitats with more open
+        water nearby, and in trees where present.
+      compare: >-
+        Most of South East England is low-lying, so elevation will separate cells less than in Scotland. Water
+        and woodland are more promising; natural land use is the nearest layer.
+      figures: [sp-env-dist]
+  features:
+    - name: open_water_area
+      evidence_points: [nest-low-wooded-water]
+      rationale: Area of open water (lakes, estuaries, coast) per cell.
+      status: needs_data
+      closest:
+        - layer: nature_lu
+          note: Natural land use does not separate water from other natural cover.
+
+- id: whitfield2009
+  short: Whitfield et al. 2009
+  authors: Whitfield, D. P., Douse, A., Evans, R. J., Grant, J., Love, J., McLeod, D. R. A., Reid, R. & Wilson, J. D.
+  year: 2009
+  title: Natal and breeding dispersal in a reintroduced population of White-tailed Eagles Haliaeetus albicilla
+  journal: Bird Study 56(2), 177–186
+  doi: 10.1080/00063650902792023
+  pub_type: peer_reviewed_article
+  core: true
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Western Scotland
+  period: 25+ years from the first releases (1975 onwards)
+  links:
+    - {label: DOI, url: "https://doi.org/10.1080/00063650902792023"}
+  species: [Haliaeetus_albicilla]
+  relevance: indirect
+  relevance_note: Scottish reintroduction; dispersal patterns may carry over to the South East reintroduction.
+  species_match: target
+  region_match: uk
+  scale: regional
+  scope: Individually marked birds; distances from natal or release site to first breeding site.
+  methods: Natal and breeding dispersal distances compared by sex, year, brood size and fledging date.
+  limitations: Breeding dispersal only; wandering of non-breeders is not covered.
+  read_note: Abstract read.
+  points:
+    - id: male-philopatry
+      topic: dispersal
+      evidence: mechanism
+      title: Males settle closer to where they hatched
+      text: >-
+        Natal dispersal distance was significantly shorter in males than in females. Male distance did not change
+        over 25+ years; female distance appeared to increase. Breeding dispersal was uncommon and, when it
+        happened, was to a neighbouring territory.
+      compare: >-
+        Breeding birds should settle near earlier ones, which the neighbour (nbr) features partly capture.
+        Wandering immatures can produce records far from any breeding site, so records are not the same as the
+        breeding range.
+      figures: [sp-records-map, sp-cells-year]
+    - id: no-density-effect
+      topic: population
+      evidence: mechanism
+      title: No sign of density limiting dispersal yet
+      text: >-
+        There was little evidence that natal dispersal was affected by rising population density, suggesting
+        carrying capacity was far from reached.
+      compare: Expect continued growth in occupied cells rather than a plateau.
+      figures: [sp-cells-year]
+  features:
+    - name: distance_to_release_site
+      evidence_points: [male-philopatry]
+      rationale: Distance from the cell to the nearest reintroduction release site.
+      status: needs_data
+      closest:
+        - fig: pipeline
+          label: nbr feature group
+          note: Neighbour occupancy captures spread from occupied cells, not from release sites.
+
+- id: sansom2016
+  short: Sansom et al. 2016 (NatureScot 898)
+  authors: Sansom, A., Evans, R. & Roos, S.
+  year: 2016
+  title: Population and future range modelling of reintroduced Scottish white-tailed eagles (Haliaeetus albicilla)
+  journal: Scottish Natural Heritage Commissioned Report No. 898
+  doi: null
+  pub_type: government_report
+  core: true
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Scotland
+  period: Demographic data up to 2014; projections to 2040
+  links:
+    - {label: Publisher (NatureScot), url: "https://www.nature.scot/snh-commissioned-report-898-population-and-future-range-modelling-reintroduced-scottish-white"}
+  species: [Haliaeetus_albicilla]
+  relevance: indirect
+  relevance_note: Scottish population; the range-expansion method is relevant to the South East reintroduction.
+  species_match: target
+  region_match: uk
+  scale: landscape
+  scope: Population growth and range expansion of the reintroduced Scottish population; 90 confirmed territories in 2014.
+  methods: >-
+    Population: Vortex PVA, with and without extra mortality (persecution, wind farms), survival from
+    mark-recapture models (RMark, QAICc). Habitat: binomial GLM (logit) of real versus random territories at
+    1, 2 and 3 km and a multi-scale model, chosen by AIC (a GLMM with territory as random effect did not
+    converge); AUC by ROC (pROC). Range expansion: each year the new pairs from Vortex fill the 1 km squares
+    ranked by habitat probability × nearest-neighbour distance probability.
+  limitations: >-
+    Long-term projections are uncertain; density dependence is not modelled. The habitat model explained 24.8%
+    of the deviance (AUC 0.829, 95% CI 0.780–0.888).
+  read_note: Full report read (PDF via Raptor Persecution UK, 2026-12-11).
+  points:
+    - id: exponential-growth
+      topic: population
+      evidence: mechanism
+      title: Near-exponential growth
+      text: >-
+        Breeding pairs grew almost exponentially, and wild-bred birds now outnumber released birds. Since 2006
+        productivity has stayed at about 0.67 chicks per territorial pair. Models suggest over 200 pairs by 2025
+        and almost 900 by 2040.
+      compare: >-
+        A growing population means more newly occupied cells each year. A persistence baseline cannot predict
+        these; neighbour features can, in part.
+      figures: [sp-cells-year, sp-uk-records]
+    - id: habitat-model
+      topic: habitat
+      evidence: tested_predictor
+      layers: [{layer: elevation_range, match: proxy}, {layer: nature_lu, match: proxy}]
+      title: Coastline, inland water, forest and flat ground
+      text: >-
+        Nest sites were positively associated with length of coastline, area of inland water and forest within
+        1 km, and with flat topography within 3 km. The binomial GLM explained 24.8% of the deviance (AUC 0.829).
+      compare: Elevation range is the nearest proxy for flat ground; there are no coastline or inland-water layers.
+      figures: [sp-env-dist, pred-candidates]
+    - id: settle-6-10km
+      topic: dispersal
+      evidence: mechanism
+      title: New pairs settle 6–10 km from the nearest nest
+      text: >-
+        Most new territories were 6–10 km from the nearest active nest. Occasional long-distance dispersal could
+        establish pairs outside the predicted range.
+      compare: >-
+        At 5 or 10 km cells, a new pair will usually fall in an occupied or neighbouring cell, which fits the nbr
+        features.
+      figures: [sp-records-map]
+  features:
+    - name: coastline_length
+      evidence_points: [habitat-model]
+      rationale: Length of coastline within the cell.
+      status: needs_data
+      closest: []
+    - name: inland_water_area
+      evidence_points: [habitat-model]
+      rationale: Area of lakes and reservoirs within the cell.
+      status: needs_data
+      closest:
+        - layer: nature_lu
+          note: Natural land use does not separate water.
+
+# ---------------------------------------------------------------- Eurasian otter
+
+- id: copp2003
+  short: Copp & Roche 2003
+  authors: Copp, G. H. & Roche, K.
+  year: 2003
+  title: Range and diet of Eurasian otters Lutra lutra (L.) in the catchment of the River Lee (south-east England) since re-introduction
+  journal: "Aquatic Conservation: Marine and Freshwater Ecosystems 13(1), 65–76"
+  doi: 10.1002/aqc.561
+  pub_type: peer_reviewed_article
+  core: true
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: River Lee catchment, south-east England
+  period: 1991–2000
+  links:
+    - {label: DOI, url: "https://doi.org/10.1002/aqc.561"}
+  species: [Lutra_lutra]
+  relevance: direct
+  relevance_note: South East England, during the recovery period.
+  species_match: target
+  region_match: contest
+  scale: landscape
+  scope: Otter range from spraint surveys in 1991–1994, 1995–1997 and 1998–2000 after a 1991 re-introduction.
+  methods: Spraint collection for range; spraint analysis for diet, compared with fish stock data.
+  limitations: One catchment. It is unclear whether later otters came from the release or from natural immigration.
+  read_note: Abstract read.
+  points:
+    - id: range-contract-expand
+      topic: population
+      evidence: mechanism
+      title: Range shrank, then expanded again
+      text: >-
+        In 1991–1994 the range covered much of the catchment. In 1995–1997 it shrank to a small area around the
+        release site, and in 1998–2000 it expanded into the upper reaches of the main tributaries.
+      compare: >-
+        Occupied cells can drop out and return within a decade. Year-to-year persistence is not guaranteed even
+        in a recovering population.
+      figures: [sp-cells-year, sp-records-map]
+    - id: origin-unclear
+      topic: dispersal
+      evidence: mechanism
+      title: Released or immigrant otters?
+      text: >-
+        The released otters were joined or replaced by natural immigrants, presumed to come from a neighbouring
+        catchment. It remains unclear whether the population results from the re-introduction or from
+        recolonisation.
+      compare: Spread from neighbouring catchments supports neighbour-based features.
+      figures: [sp-records-map]
+    - id: fish-diet
+      topic: habitat
+      evidence: context
+      title: Fish, mainly cyprinids
+      text: Fish, mainly cyprinids, were the main prey; chub became more prominent in 1996–1997.
+      compare: Context only; no fish data in our grids.
+      figures: []
+  features:
+    - name: river_length
+      evidence_points: [range-contract-expand]
+      rationale: Length of rivers and streams within the cell.
+      status: needs_data
+      closest: []
+
+- id: bedford2009
+  short: Bedford 2009
+  authors: Bedford, S. J.
+  year: 2009
+  title: The effects of riparian habitat quality and biological water quality on the European Otter (Lutra lutra) in Devon
+  journal: Bioscience Horizons 2(2), 125–133
+  doi: 10.1093/biohorizons/hzp015
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Rivers Culm, Ken, Coly and Otter, Devon
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.1093/biohorizons/hzp015"}
+    - {label: Open access (publisher PDF), url: "https://academic.oup.com/biohorizons/article-pdf/2/2/125/5022827/hzp015.pdf"}
+  species: [Lutra_lutra]
+  relevance: indirect
+  relevance_note: Four rivers in Devon (South West England).
+  species_match: target
+  region_match: uk
+  scale: site
+  scope: Ten 50 m sections on each of four rivers, two with and two without documented otters.
+  methods: Riparian quality (QBR index), biological water quality (BMWP scores) and Environment Agency chemistry.
+  limitations: Four rivers; otter presence taken from documented evidence, not surveyed.
+  read_note: Abstract read.
+  points:
+    - id: water-quality
+      topic: habitat
+      evidence: tested_predictor
+      title: Rivers without otters had poorer riparian and water quality
+      text: >-
+        Riparian habitat quality and biological water quality were significantly lower on stretches without
+        otter evidence. Chemical water quality correlated with biological water quality.
+      compare: Water quality is not in our data; Environment Agency monitoring could provide it.
+      figures: [pred-candidates]
+  features:
+    - name: river_water_quality
+      evidence_points: [water-quality]
+      rationale: Biological or chemical water quality of rivers in the cell (Environment Agency data).
+      status: needs_data
+      closest: []
+
+- id: mason2004
+  short: Mason & Macdonald 2004
+  authors: Mason, C. F. & Macdonald, S. M.
+  year: 2004
+  title: Growth in Otter (Lutra lutra) Populations in the UK as Shown by Long-term Monitoring
+  journal: "AMBIO: A Journal of the Human Environment 33(3), 148–152"
+  doi: 10.1579/0044-7447-33.3.148
+  pub_type: peer_reviewed_article
+  core: true
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Three catchments in western Britain and two in eastern England
+  period: 1977–2002
+  links:
+    - {label: DOI, url: "https://doi.org/10.1579/0044-7447-33.3.148"}
+    - {label: PubMed, url: "https://pubmed.ncbi.nlm.nih.gov/15151385/"}
+  species: [Lutra_lutra]
+  relevance: indirect
+  relevance_note: UK rivers outside the South East; long-term trends.
+  species_match: target
+  region_match: uk
+  scale: landscape
+  scope: At least 16 years of monitoring on each of five rivers.
+  methods: Annual surveys of fixed sites; share of positive sites and spraints per site combined into a population index.
+  limitations: Five rivers; an index, not counts.
+  read_note: Abstract read.
+  points:
+    - id: growth-1-7
+      topic: population
+      evidence: mechanism
+      title: Populations grew 1–7% a year
+      text: >-
+        Annual growth was estimated at 1–7%, higher in the early years. The eastern rivers, reinforced with
+        captive-bred otters, were colonised more slowly and fluctuated more.
+      compare: Expect a slow rise in occupied cells with year-to-year noise.
+      figures: [sp-cells-year, sp-uk-records]
+
+- id: hennicke2026
+  short: Hennicke et al. 2026
+  authors: Hennicke, A., Pigeault, R., Siebert, U. & Nachtsheim, D.
+  year: 2026
+  title: "Towards closing the European range gap: a spatial framework for Lutra lutra recolonization into former habitats"
+  journal: European Journal of Wildlife Research 72(6), 154
+  doi: 10.1007/s10344-026-02159-8
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: South-western Germany
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.1007/s10344-026-02159-8"}
+    - {label: Open access (publisher PDF), url: "https://link.springer.com/content/pdf/10.1007/s10344-026-02159-8.pdf"}
+  species: [Lutra_lutra]
+  relevance: indirect
+  relevance_note: Germany; the method (habitat models from biased carcass records) is relevant.
+  species_match: target
+  region_match: outside_uk
+  scale: landscape
+  scope: Habitat suitability and connecting corridors in part of the central European range gap.
+  # TODO(model algorithm): not in the abstract; Springer full text needs a login (tried 2026-12-11). The reference
+  # list cites MaxEnt, ENMeval, ecospat and Circuitscape, which hints at MaxEnt plus circuit theory: unconfirmed.
+  methods: Species distribution models from carcass-based presence records, validated with independent data; corridor analysis.
+  limitations: Carcass records are biased towards roads and human areas.
+  read_note: Abstract read.
+  points:
+    - id: carcass-records
+      topic: bias
+      evidence: data_bias
+      title: Carcass records can give robust habitat models
+      text: >-
+        Validation with independent data showed that carcass records can yield robust habitat suitability
+        models, particularly when suitable predictors are chosen, despite their bias towards human-dominated areas.
+      compare: >-
+        If NBN otter records include road casualties, they will lean towards roads. Records by dataset can show
+        whether a road-casualty scheme contributes many records.
+      figures: [bias-datasets]
+    - id: corridors-roads
+      topic: dispersal
+      evidence: mechanism
+      layers: [{layer: anthrop_lu, match: proxy}]
+      title: Dispersal routes cross roads and fishery areas
+      text: >-
+        Otters could expand westward beyond their current German range, but key dispersal routes cross major
+        roads and areas of freshwater fishery interest.
+      compare: Context; road density is not a layer.
+      figures: []
+  features:
+    - name: road_density
+      evidence_points: [corridors-roads, carcass-records]
+      rationale: Length of major roads per cell, as a dispersal barrier and a source of carcass records.
+      status: needs_data
+      closest:
+        - layer: anthrop_lu
+          note: Anthropogenic land use is related but does not measure roads.
+
+# ---------------------------------------------------------------- Osprey
+
+- id: maxted2026
+  short: Maxted et al. 2026
+  authors: Maxted, B. C., Stillman, R. A., Gillingham, P. K., Hill, R. A., Mackrill, T. & Dennis, R.
+  year: 2026
+  title: Long-term patterns of breeding range expansion mirror invasion dynamics during recolonisation of a semi-colonial raptor
+  journal: Journal of Animal Ecology 95(10), 2013–2027
+  doi: 10.1111/1365-2656.70322
+  pub_type: peer_reviewed_article
+  core: true
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Highland and Moray, Northern Scotland (about 24,000 km²)
+  period: 1954–2007
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/1365-2656.70322"}
+    - {label: PubMed, url: "https://pubmed.ncbi.nlm.nih.gov/42587361/"}
+    - {label: Open access (Europe PMC), url: "https://europepmc.org/article/PMC/PMC13643183"}
+  species: [Pandion_haliaetus]
+  relevance: direct
+  relevance_note: Scotland, the Osprey contest region; nest records over 54 years.
+  species_match: target
+  region_match: contest
+  scale: regional
+  scope: Annual nest records during the recolonisation of Northern Scotland.
+  methods: Spatio-temporal analysis of range expansion and clustering of nests.
+  limitations: >-
+    The analysis stops in 2007, after which the population became too large for consistent monitoring. Nests
+    were found through non-systematic monitoring.
+  read_note: Abstract and study-area section read via Europe PMC.
+  points:
+    - id: stratified-diffusion
+      topic: dispersal
+      evidence: tested_predictor
+      title: Slow spread with rare long-distance jumps
+      text: >-
+        In most years spatial expansion was minimal. Substantial recovery relied on rare pioneers settling well
+        beyond the breeding range (stratified diffusion).
+      compare: >-
+        Most newly occupied cells should lie next to occupied ones (nbr features). The rare long jumps cannot be
+        predicted from neighbours and will show up as misses.
+      figures: [sp-records-map, sp-cells-year]
+    - id: clustered-nests
+      topic: dispersal
+      evidence: tested_predictor
+      title: Nests cluster into subpopulations
+      text: The distribution of nests was non-random, with strong clustering into distinct subpopulations.
+      compare: Clustering favours neighbour and history features over purely environmental ones.
+      figures: [sp-records-map, pred-candidates]
+    - id: male-limited
+      topic: dispersal
+      evidence: mechanism
+      title: Males limit the rate of expansion
+      text: >-
+        The authors emphasise that male Ospreys restrict the pattern and rate of breeding range expansion under
+        female-biased dispersal.
+      compare: Context only.
+      figures: []
+    - id: monitoring-stops
+      topic: bias
+      evidence: data_bias
+      title: Monitoring could not keep up after 2007
+      text: >-
+        After 2007 the population became too large for consistent monitoring, and confidence in detecting new
+        nests fell.
+      compare: Recent Scottish Osprey records may miss new nests. Treat recently unrecorded cells with care.
+      figures: [bias-effort]
+  features:
+    - name: distance_to_nearest_occupied
+      evidence_points: [stratified-diffusion, clustered-nests]
+      rationale: Distance to the nearest cell occupied in previous years, to capture spread beyond the immediate neighbours.
+      status: needs_data (derivable from existing records)
+      closest:
+        - fig: pipeline
+          label: nbr feature group
+          note: Share of the 8 neighbouring cells with records; does not reach further.
+
+- id: green1976
+  short: Green 1976
+  authors: Green, R.
+  year: 1976
+  title: Breeding behaviour of Ospreys Pandion haliaetus in Scotland
+  journal: Ibis 118(4), 475–490
+  doi: 10.1111/j.1474-919X.1976.tb03513.x
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Loch Garten, Inverness-shire, Scotland
+  period: 1959–1973
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/j.1474-919X.1976.tb03513.x"}
+  species: [Pandion_haliaetus]
+  relevance: indirect
+  relevance_note: In Scotland, but a behavioural study of essentially one nest.
+  species_match: target
+  region_match: contest
+  scale: site
+  scope: RSPB watch records at the Loch Garten eyrie.
+  methods: Analysis of continuous nest-watch records.
+  limitations: One main nest; birds not individually marked.
+  read_note: Abstract read.
+  points:
+    - id: arrival-april
+      topic: phenology
+      evidence: mechanism
+      title: Arrive in early April; young fledge at about 53 days
+      text: >-
+        Ospreys arrived in the breeding area in early April. The female stayed near the nest until the young
+        fledged at about 53 days old.
+      compare: Scottish records should run from April to late summer. Check the monthly distribution.
+      figures: [sp-season]
+    - id: fish-diet
+      topic: habitat
+      evidence: mechanism
+      title: Pike and trout
+      text: >-
+        The male caught almost all fish for the female and young. Pike and trout were the main prey; catch size and
+        species changed through the season and the day.
+      compare: Fresh water with fish is the key habitat; open water is not a layer in our data.
+      figures: []
+
+- id: crawford2017
+  short: Crawford & Long 2017
+  authors: Crawford, R. E. & Long, J. A.
+  year: 2017
+  title: Habitat preferences of juvenile Scottish Ospreys Pandion haliaetus at stopover and wintering sites
+  journal: Ringing & Migration 32(1), 1–18
+  doi: 10.1080/03078698.2017.1323998
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Stopovers in France, Spain and Morocco; wintering in West Africa
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.1080/03078698.2017.1323998"}
+  species: [Pandion_haliaetus]
+  relevance: indirect
+  relevance_note: Outside the UK; five tracked juveniles.
+  species_match: target
+  region_match: outside_uk
+  scale: landscape
+  scope: Satellite tracking of five juvenile Scottish Ospreys.
+  methods: Kernel density core areas; use-versus-availability habitat analysis.
+  limitations: Five birds, outside the breeding range.
+  read_note: Abstract read.
+  points:
+    - id: water-not-urban
+      topic: habitat
+      evidence: tested_predictor
+      layers: [{layer: anthrop_lu, match: proxy}, {layer: nature_lu, match: proxy}]
+      title: Near water, away from towns
+      text: >-
+        Ospreys preferred to be near water (rivers, lakes, ocean) and avoided urban areas. Preferences for forest and
+        open land differed between individuals; protected areas were not preferred.
+      compare: >-
+        If the same holds in Scotland, anthropogenic land use should be lower in recorded cells. Compare it.
+      figures: [sp-env-dist]
+  features:
+    - name: distance_to_water
+      evidence_points: [water-not-urban]
+      rationale: Distance from the cell centre to the nearest river, loch or coast.
+      status: needs_data
+      closest: []
+
+# ---------------------------------------------------------------- Common pipistrelle
+
+- id: hale2012
+  short: Hale et al. 2012
+  authors: Hale, J. D., Fairbrass, A. J., Matthews, T. J. & Sadler, J. P.
+  year: 2012
+  title: Habitat Composition and Connectivity Predicts Bat Presence and Activity at Foraging Sites in a Large UK Conurbation
+  journal: PLoS ONE 7(3), e33300
+  doi: 10.1371/journal.pone.0033300
+  pub_type: peer_reviewed_article
+  core: true
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: West Midlands conurbation, UK
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.1371/journal.pone.0033300"}
+    - {label: PubMed, url: "https://pubmed.ncbi.nlm.nih.gov/22428015/"}
+    - {label: Open access (Europe PMC), url: "https://europepmc.org/article/PMC/PMC3299780"}
+  species: [Pipistrellus_pipistrellus]
+  relevance: indirect
+  relevance_note: An English conurbation outside the South East; site-level, not grid cells.
+  species_match: multi
+  region_match: uk
+  scale: site
+  scope: Bat surveys at urban ponds stratified across five classes of built cover at the 1 km² scale.
+  methods: >-
+    Per species: GLMs, or GAMs where relationships looked non-linear, of activity minutes (negative binomial)
+    and presence (logistic regression, binomial), with land cover at 50–4000 m radii and tree-network
+    connectivity; AIC selection (models within 2 AIC shown), VIF < 3. R (mgcv, nlme) and Brodgar.
+  limitations: One conurbation; ponds only.
+  read_note: Full text read (PLoS PDF, 2026-12-11).
+  points:
+    - id: built-threshold
+      topic: habitat
+      evidence: tested_predictor
+      layers: [{layer: anthrop_lu, match: proxy}]
+      title: Activity drops sharply above about 60% built cover
+      text: >-
+        Common pipistrelle activity had a non-linear relationship with built land cover and was much lower
+        beyond about 60% built surface.
+      compare: >-
+        A threshold effect suits tree models better than linear ones. Few 5 km cells will be over 60% built;
+        compare anthrop_lu between recorded and other cells.
+      figures: [sp-env-dist, sp-overlay]
+    - id: tree-networks
+      topic: habitat
+      evidence: tested_predictor
+      layers: [{layer: nature_lu, match: proxy}]
+      title: Tree networks offset urban density
+      text: Tree networks appeared to mitigate the negative effects of urbanisation for this species.
+      compare: Tree cover is not a layer; natural land use is the nearest.
+      figures: [pred-candidates]
+  features:
+    - name: tree_cover_connectivity
+      evidence_points: [tree-networks]
+      rationale: Tree cover and connectivity of tree networks per cell.
+      status: needs_data
+      closest:
+        - layer: nature_lu
+          note: Natural land use includes trees but does not isolate them.
+
+- id: lintott2015plos
+  short: Lintott et al. 2015 (PLOS ONE)
+  authors: Lintott, P. R., Bunnefeld, N., Minderman, J., Fuentes-Montemayor, E., Mayhew, R. J., Olley, L. & Park, K. J.
+  year: 2015
+  title: Differential Responses to Woodland Character and Landscape Context by Cryptic Bats in Urban Environments
+  journal: PLOS ONE 10(5), e0126850
+  doi: 10.1371/journal.pone.0126850
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: 31 urban woodlands in central Scotland
+  period: May–September 2011
+  links:
+    - {label: DOI, url: "https://doi.org/10.1371/journal.pone.0126850"}
+    - {label: PubMed, url: "https://pubmed.ncbi.nlm.nih.gov/25978034/"}
+    - {label: Open access (Europe PMC), url: "https://europepmc.org/article/PMC/PMC4433195"}
+  species: [Pipistrellus_pipistrellus]
+  relevance: indirect
+  relevance_note: Central Scotland, not South East England.
+  species_match: multi
+  region_match: uk
+  scale: site
+  scope: Acoustic recordings of common and soprano pipistrelles in urban woodland and the surrounding matrix.
+  methods: >-
+    Binomial GLMMs (logit link, lme4) of the proportion of soprano to common pipistrelle passes, with site as a
+    random effect; landscape scales screened by single-variable GLMMs (R²).
+  limitations: Relative activity of two species, not presence of the common pipistrelle alone.
+  read_note: Full text read (PLOS, 2026-12-11).
+  points:
+    - id: cryptic-partition
+      topic: habitat
+      evidence: mechanism
+      title: The two pipistrelles use urban habitats differently
+      text: >-
+        Soprano pipistrelle activity relative to common pipistrelle was higher in woodlands with low clutter and
+        understorey and little surrounding built environment, and in woodland interiors or edges rather than
+        grey or non-wooded green space.
+      compare: >-
+        The two species are cryptic and separated by call frequency. Older records, or records without acoustic
+        checks, may mix them. Records by dataset may show which sources could be affected.
+      figures: [bias-datasets]
+
+- id: stanley2023
+  short: Stanley et al. 2023
+  authors: Stanley, C., Bagniewska, J. M., Grabowska-Zhang, A. & Hesselberg, T.
+  year: 2023
+  title: Wooded streets, but not streetlight dimming, favour bat activity in a temperate urban setting
+  journal: Journal of Urban Ecology 9(1), juad011
+  doi: 10.1093/jue/juad011
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Leicester, UK
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.1093/jue/juad011"}
+    - {label: Open access (publisher PDF), url: "https://academic.oup.com/jue/article-pdf/9/1/juad011/50729750/juad011.pdf"}
+  species: [Pipistrellus_pipistrellus]
+  relevance: indirect
+  relevance_note: One English city; street scale.
+  species_match: target
+  region_match: uk
+  scale: site
+  scope: Static bat detectors on wooded vs non-wooded and bright vs dim residential streets.
+  methods: >-
+    Negative binomial GLMM (glmmTMB) of common pipistrelle passes per night, with street and date as random
+    effects; backward selection on P values. Marginal R² 0.368, conditional R² 0.877.
+  limitations: Street scale; one city.
+  read_note: Full text read (publisher, 2026-12-11).
+  points:
+    - id: wooded-streets
+      topic: habitat
+      evidence: tested_predictor
+      title: More activity on wooded streets; dimming made no difference
+      text: >-
+        The common pipistrelle made up 94.1% of calls. Wooded streets had significantly more bat activity than
+        non-wooded streets; bright and dim streets did not differ.
+      compare: >-
+        Night-time light (proposed for the Jersey tiger) may not help for this species. Tree cover is the more
+        promising candidate.
+      figures: [pred-candidates]
+
+- id: lintott2015biocon
+  short: Lintott et al. 2015 (Biol. Conserv.)
+  authors: Lintott, P. R., Bunnefeld, N. & Park, K. J.
+  year: 2015
+  title: Opportunities for improving the foraging potential of urban waterways for bats
+  journal: Biological Conservation 191, 224–233
+  doi: 10.1016/j.biocon.2015.06.036
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: 30 urban waterways across the UK
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.1016/j.biocon.2015.06.036"}
+    - {label: Open access (University of Stirling repository), url: "http://hdl.handle.net/1893/24040"}
+  species: [Pipistrellus_pipistrellus]
+  relevance: indirect
+  relevance_note: UK-wide waterways; multi-scale landscape effects.
+  species_match: multi
+  region_match: uk
+  scale: landscape
+  scope: 19,689 bat passes of seven species or genera along 30 urban waterways.
+  methods: >-
+    Local scale: binomial GLMMs (logit, lme4) of presence per point count, with waterway as a random effect.
+    Landscape scale: negative binomial GLMs of passes per waterway, landscape metrics and scales chosen by AIC.
+    Results reported separately for the common pipistrelle.
+  limitations: Waterways only.
+  read_note: Full text read (accepted manuscript, University of Stirling, 2026-12-11).
+  points:
+    - id: built-3km
+      topic: habitat
+      evidence: tested_predictor
+      layers: [{layer: anthrop_lu, match: proxy}]
+      title: Built cover matters up to 3 km away
+      text: >-
+        The built environment negatively affected several species from the riparian zone up to 3 km from a
+        waterway. The two cryptic pipistrelles responded differently to built cover at several scales.
+      compare: A 3 km scale is close to our 5 km cells, so cell-level anthrop_lu should carry some signal.
+      figures: [sp-env-dist]
+
+- id: gili2020
+  short: Gili et al. 2020
+  authors: Gili, F., Newson, S. E., Gillings, S., Chamberlain, D. E. & Border, J. A.
+  year: 2020
+  title: "Bats in urbanising landscapes: habitat selection and recommendations for a sustainable future"
+  journal: Biological Conservation 241, 108343
+  doi: 10.1016/j.biocon.2019.108343
+  pub_type: peer_reviewed_article
+  core: true
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Eastern England
+  period: 2013–2016
+  links:
+    - {label: DOI, url: "https://doi.org/10.1016/j.biocon.2019.108343"}
+    - {label: Open access (author manuscript), url: "https://iris.unito.it/bitstream/2318/1744065/1/Gili%20et%20al.%202020.pdf"}
+  species: [Pipistrellus_pipistrellus]
+  relevance: indirect
+  relevance_note: Eastern England, next to the South East; citizen-science acoustic data like much of NBN.
+  species_match: multi
+  region_match: uk
+  scale: site
+  scope: Four years of citizen-science acoustic monitoring in urban areas.
+  methods: >-
+    Per species (11 species, 22 models): binomial GAMs (complementary log-log link) of presence and negative
+    binomial GAMs of activity (mgcv), with a spatial smooth s(easting, northing, k = 30) and linear or quadratic
+    habitat terms chosen by BIC; development scenarios.
+  limitations: Eastern England; common pipistrelle activity models explained little deviance (about 6%).
+  read_note: Full text read (author manuscript, 2026-12-11).
+  points:
+    - id: lakes-woodland
+      topic: habitat
+      evidence: tested_predictor
+      layers: [{layer: anthrop_lu, match: proxy}, {layer: nature_lu, match: proxy}]
+      title: Lakes and patchy woodland most selected, urban least
+      text: >-
+        Lakes and discontinuous woodland were the most selected habitats and urban areas the least. Nyctalus,
+        Pipistrellus and Eptesicus were less affected by urban areas than Barbastella, Myotis and Plecotus.
+      compare: The common pipistrelle tolerates towns, so anthrop_lu may separate its recorded cells only weakly.
+      figures: [sp-env-dist]
+    - id: citizen-acoustic
+      topic: bias
+      evidence: data_bias
+      title: Citizen-science acoustic monitoring
+      text: The analysis used four years (2013–2016) of citizen-science acoustic monitoring.
+      compare: >-
+        Organised acoustic surveys can add many records in a few years. Check records by dataset and cells
+        per year for jumps.
+      figures: [bias-datasets, sp-cells-year]
+  features:
+    - name: impervious_surface
+      evidence_points: [lakes-woodland]
+      rationale: Share of impervious surface per cell (e.g. Copernicus imperviousness).
+      status: needs_data
+      closest:
+        - layer: anthrop_lu
+          note: Anthropogenic land use, a coarser measure of the same thing.
+    - name: tree_cover_density
+      evidence_points: [lakes-woodland]
+      rationale: Tree-cover density per cell (e.g. Copernicus).
+      status: needs_data
+      closest:
+        - layer: nature_lu
+          note: Natural land use does not isolate trees.
+
+# ---------------------------------------------------------------- Red squirrel
+
+- id: rushton1999
+  short: Rushton et al. 1999
+  authors: Rushton, S. P., Lurz, P. W. W., South, A. B. & Mitchell-Jones, A.
+  year: 1999
+  title: Modelling the distribution of red squirrels (Sciurus vulgaris) on the Isle of Wight
+  journal: Animal Conservation 2(2), 111–120
+  doi: 10.1111/j.1469-1795.1999.tb00056.x
+  pub_type: peer_reviewed_article
+  core: true
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Isle of Wight
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/j.1469-1795.1999.tb00056.x"}
+    - {label: Open access (Newcastle University repository), url: "https://doi.org/10.25405/ncl.34593825"}
+  species: [Sciurus_vulgaris]
+  relevance: direct
+  relevance_note: Isle of Wight, inside the South East contest region.
+  species_match: target
+  region_match: contest
+  scale: site
+  scope: Presence or absence of red squirrels in woodland blocks across the island.
+  methods: GLMs of woodland size and isolation; spatially explicit population model with different dispersal distances.
+  limitations: Woodland-block scale, much finer than our cells.
+  read_note: Abstract read.
+  points:
+    - id: wood-size-isolation
+      topic: habitat
+      evidence: tested_predictor
+      layers: [{layer: nature_lu, match: proxy}]
+      title: Larger, less isolated woods hold squirrels
+      text: >-
+        Presence in a wood was significantly related to woodland size and distance to the nearest wood known to
+        have squirrels.
+      compare: >-
+        Woodland size and isolation are below our cell size. At 5 km, occupancy on the island is likely to
+        persist year to year, so history features should dominate.
+      figures: [sp-records-map, sp-env-dist]
+    - id: dispersal-1km
+      topic: dispersal
+      evidence: mechanism
+      title: Dispersal is restricted (about 1 km)
+      text: >-
+        The population model matched field data best with a low dispersal distance of 1 km, suggesting restricted
+        dispersal on the island.
+      compare: >-
+        New cells should be rare and next to occupied ones. Spread to mainland cells is unlikely without
+        crossing the Solent.
+      figures: [sp-cells-year]
+  features:
+    - name: woodland_patch_size
+      evidence_points: [wood-size-isolation]
+      rationale: Area of the largest woodland patch in the cell.
+      status: needs_data
+      closest:
+        - layer: nature_lu
+          note: Natural land use does not give patch size.
+
+- id: buchanan2025micro
+  short: Buchanan et al. 2025 (microPublication)
+  authors: Buchanan, A. E. V., Gillingham, P. K., Andreou, D., Hodder, K. H., Toups, M. A., Butler, H. & Hardouin, E. A.
+  year: 2025
+  title: Climate Change Does Not Directly Influence Red Squirrel (Sciurus vulgaris) Distribution in Western Europe
+  journal: microPublication Biology 2025
+  doi: 10.17912/micropub.biology.001589
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Western Europe
+  period: GBIF human observations 1970–2000
+  links:
+    - {label: DOI, url: "https://doi.org/10.17912/micropub.biology.001589"}
+    - {label: PubMed, url: "https://pubmed.ncbi.nlm.nih.gov/40827212/"}
+    - {label: Open access (Europe PMC), url: "https://europepmc.org/article/PMC/PMC12358019"}
+  species: [Sciurus_vulgaris]
+  relevance: indirect
+  relevance_note: Continental scale; uses climate variables like ours.
+  species_match: target
+  region_match: mixed
+  scale: regional
+  scope: 129,901 GBIF and 28,258 IUCN-derived presence points in Western Europe.
+  methods: >-
+    MaxEnt 3.4.4 on presence-only GBIF and IUCN-range points with 10,000 background points and WorldClim
+    bioclimatic variables (chosen by correlation and jackknife); 10 replicates, 75/25 split, AUC.
+  limitations: Coarse continental scale; grey squirrels not modelled.
+  read_note: Full text read (microPublication JATS, 2026-12-11).
+  points:
+    - id: climate-weak
+      topic: climate
+      evidence: tested_predictor
+      layers: [{layer: tasmax, match: proxy}, {layer: rainfall, match: proxy}]
+      title: Climate predicts red squirrel distribution poorly
+      text: >-
+        Bioclimatic variables had limited predictive power (MaxEnt AUC 0.50–0.57, below the 0.7 the authors
+        accept) and no direct climate impact was found. The authors note that indirect effects, such as grey
+        squirrel expansion, may still matter.
+      compare: >-
+        Expect weak single-variable AUCs for the climate layers. The South East distribution is set by history
+        and grey squirrels rather than climate.
+      figures: [sp-env-dist, pred-candidates]
+
+- id: sheehy2018
+  short: Sheehy et al. 2018
+  authors: Sheehy, E., Sutherland, C., O'Reilly, C. & Lambin, X.
+  year: 2018
+  title: "The enemy of my enemy is my friend: native pine marten recovery reverses the decline of the red squirrel by suppressing grey squirrel populations"
+  journal: "Proceedings of the Royal Society B: Biological Sciences 285(1874), 20172603"
+  doi: 10.1098/rspb.2017.2603
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Highlands, Central Scotland and the Scottish Borders
+  period: January–May 2016
+  links:
+    - {label: DOI, url: "https://doi.org/10.1098/rspb.2017.2603"}
+    - {label: PubMed, url: "https://pubmed.ncbi.nlm.nih.gov/29514972/"}
+    - {label: Open access (Europe PMC), url: "https://europepmc.org/article/PMC/PMC5879625"}
+  species: [Sciurus_vulgaris]
+  relevance: indirect
+  relevance_note: Scotland; the predator–competitor mechanism may apply elsewhere.
+  species_match: multi
+  region_match: uk
+  scale: landscape
+  scope: Three regions differing in time since pine marten recolonisation.
+  methods: Spatial capture–recapture for pine marten density; site-occupancy models for both squirrels.
+  limitations: One season; Scotland only.
+  read_note: Abstract and survey-design section read via Europe PMC.
+  points:
+    - id: marten-grey
+      topic: habitat
+      evidence: tested_predictor
+      title: Pine martens suppress grey squirrels, helping reds
+      text: >-
+        Grey squirrel occupancy was strongly reduced by exposure to pine martens, whereas pine marten exposure had
+        an indirect positive effect on red squirrels.
+      compare: >-
+        Grey squirrel and pine marten occurrence are candidate predictors. Both could be downloaded from NBN in the
+        same way as the target species.
+      figures: [pred-candidates]
+  features:
+    - name: grey_squirrel_occupancy
+      evidence_points: [marten-grey]
+      rationale: Grey squirrel records in the cell in previous years.
+      status: needs_data (NBN download)
+      closest: []
+    - name: pine_marten_occupancy
+      evidence_points: [marten-grey]
+      rationale: Pine marten records in the cell in previous years.
+      status: needs_data (NBN download)
+      closest: []
+
+- id: hardouin2021
+  short: Hardouin et al. 2021
+  authors: Hardouin, E. A., Butler, H., Cvitanović, M., Ulrich, R. G., Schulze, V., Schilling, A.-K., Lurz, P. W. W., Meredith, A. & Hodder, K. H.
+  year: 2021
+  title: "Wildlife conservation in a fragmented landscape: the Eurasian red squirrel on the Isle of Wight"
+  journal: Conservation Genetics 22(4), 571–583
+  doi: 10.1007/s10592-021-01380-z
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Isle of Wight
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.1007/s10592-021-01380-z"}
+    - {label: Open access (publisher PDF), url: "https://link.springer.com/content/pdf/10.1007/s10592-021-01380-z.pdf"}
+  species: [Sciurus_vulgaris]
+  relevance: direct
+  relevance_note: Isle of Wight, inside the South East contest region.
+  species_match: target
+  region_match: contest
+  scale: regional
+  scope: Genetic structure of Isle of Wight red squirrels and relatedness to other populations.
+  methods: Fourteen microsatellites.
+  limitations: Genetic, not occurrence data.
+  read_note: Abstract read.
+  points:
+    - id: three-islands
+      topic: population
+      evidence: mechanism
+      title: In southern England, red squirrels survive only on three islands
+      text: >-
+        Red squirrels in the south of England survive only on the Isle of Wight, Brownsea and Furzey islands; the
+        Isle of Wight has the largest population.
+      compare: >-
+        In the South East region, occupied cells should be almost all on the Isle of Wight. Mainland records may
+        be errors, escapes or old records; check the records map.
+      figures: [sp-records-map]
+    - id: east-west
+      topic: dispersal
+      evidence: mechanism
+      title: Little gene flow between east and west of the island
+      text: Genetic mixing between squirrels in the east and west of the Isle of Wight was very limited.
+      compare: Supports slow spread between cells even on the island.
+      figures: []
+
+- id: buchanan2025bc
+  short: Buchanan et al. 2025 (Biodivers. Conserv.)
+  authors: Buchanan, A. E. V., Andreou, D., Hodder, K. H., Toups, M. A., Gillingham, P. K., Cvitanović, M., Butler, H. & Hardouin, E. A.
+  year: 2025
+  title: "Conservation of an isolated and genetically unique population: red squirrels on the Isle of Wight"
+  journal: Biodiversity and Conservation 34(11), 3825–3849
+  doi: 10.1007/s10531-025-03134-6
+  pub_type: peer_reviewed_article
+  core: true
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Isle of Wight
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.1007/s10531-025-03134-6"}
+    - {label: Open access (publisher PDF), url: "https://link.springer.com/content/pdf/10.1007/s10531-025-03134-6.pdf"}
+  species: [Sciurus_vulgaris]
+  relevance: direct
+  relevance_note: Isle of Wight, inside the South East contest region; recent.
+  species_match: target
+  region_match: contest
+  scale: regional
+  scope: Habitat and food resources, genetics and population viability of the Isle of Wight population.
+  methods: Food resource assessment, microsatellite analysis and population viability analysis.
+  limitations: Inbreeding, litter size and survival are hard to measure directly.
+  read_note: Abstract read.
+  points:
+    - id: viable
+      topic: population
+      evidence: mechanism
+      title: Population viable under current conditions
+      text: >-
+        Natural food plus supplementary feeding could sustain population growth. Fragmentation and local
+        inbreeding posed no immediate threat, but pessimistic scenarios (lower survival, fewer litters)
+        predicted decline.
+      compare: >-
+        A stable island population means occupied cells should persist, so a persistence baseline should do well
+        for this species in the South East.
+      figures: [sp-cells-year]
+    - id: two-clusters
+      topic: dispersal
+      evidence: mechanism
+      title: Two genetic clusters, east and west
+      text: >-
+        Microsatellites showed two clusters in the east and west of the island. F_ST was not significant
+        (some gene flow), but elevated F_IS suggests local mating due to limited dispersal.
+      compare: Context only.
+      figures: []
+
+# ---------------------------------------------------------------- Great crested newt
+
+- id: oldham2000
+  short: Oldham et al. 2000
+  authors: Oldham, R. S., Keeble, J., Swan, M. J. S. & Jeffcote, M.
+  year: 2000
+  title: Evaluating the suitability of habitat for the great crested newt (Triturus cristatus)
+  journal: Herpetological Journal 10(4), 143–155
+  doi: null
+  pub_type: peer_reviewed_article
+  core: true
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: null
+  period: null
+  links:
+    - {label: Publisher (British Herpetological Society), url: "https://www.thebhs.org/publications/the-herpetological-journal/volume-10-number-4-october-2000/1617-03-evaluating-the-suitability-of-habitat-for-the-great-crested-newt-triturus-cristatus"}
+  species: [Triturus_cristatus]
+  relevance: indirect
+  relevance_note: Pond-scale index, much finer than our cells. Study region not stated in the abstract.
+  species_match: target
+  region_match: null
+  scale: site
+  scope: The Habitat Suitability Index (HSI), with preliminary validation at 72 sites.
+  methods: Ten habitat criteria combined into an index; rank correlation with indices of population size.
+  limitations: Preliminary validation only; pond scale.
+  read_note: Abstract read on the publisher page. The article has no DOI.
+  points:
+    - id: hsi-criteria
+      topic: habitat
+      evidence: tested_predictor
+      title: Ten pond and landscape criteria
+      text: >-
+        The HSI combines pond area, permanence, shading, macrophyte density, waterfowl, terrestrial habitat quality,
+        site geography, water quality and fish. At 72 sites the index correlated significantly with indices of
+        population size.
+      compare: >-
+        These are pond-level variables that our grids do not hold. At cell level, the number of ponds is the
+        closest practical proxy.
+      figures: [pred-candidates]
+    - id: trap-macrophytes
+      topic: bias
+      evidence: data_bias
+      title: Macrophytes reduce bottle-trap catches
+      text: The validation suggested that bottle-trap catches were lower where macrophytes were present.
+      compare: Detection depends on survey method, so records partly reflect how ponds were surveyed.
+      figures: [bias-datasets]
+  features:
+    - name: pond_density
+      evidence_points: [hsi-criteria]
+      rationale: Number of ponds per cell (e.g. from OS water features).
+      status: needs_data
+      closest: []
+
+- id: buxton2022sr
+  short: Buxton et al. 2022 (Sci. Rep.)
+  authors: Buxton, A., Diana, A., Matechou, E., Griffin, J. & Griffiths, R. A.
+  year: 2022
+  title: Reliability of environmental DNA surveys to detect pond occupancy by newts at a national scale
+  journal: Scientific Reports 12, 1295
+  doi: 10.1038/s41598-022-05442-1
+  pub_type: peer_reviewed_article
+  core: true
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: England
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.1038/s41598-022-05442-1"}
+    - {label: PubMed, url: "https://pubmed.ncbi.nlm.nih.gov/35079132/"}
+    - {label: Open access (Europe PMC), url: "https://europepmc.org/article/PMC/PMC8789902"}
+  species: [Triturus_cristatus]
+  relevance: direct
+  relevance_note: England-wide eDNA data, the kind of survey behind many recent records.
+  species_match: target
+  region_match: uk
+  scale: site
+  scope: A large national dataset of commercial eDNA pond surveys.
+  methods: Occupancy model estimating pond occupancy and field and laboratory error rates, with habitat, landscape and climate covariates.
+  limitations: Commercially surveyed ponds are not a random sample.
+  read_note: Abstract read; parts of the results read via Europe PMC.
+  points:
+    - id: occupancy-errors
+      topic: bias
+      evidence: data_bias
+      title: 20% of ponds occupied; small eDNA error rates
+      text: >-
+        About 20% of ponds in England were estimated to be occupied. Field sampling error rates were 5.2% false
+        negative and 1.5% false positive. Laboratory false positives were 2% per qPCR replicate.
+      compare: >-
+        eDNA records are mostly reliable, but survey effort follows development pressure. Check whether a few
+        survey datasets dominate recent records.
+      figures: [bias-datasets, bias-effort]
+    - id: fish-plants-shade
+      topic: habitat
+      evidence: tested_predictor
+      layers: [{layer: phh2o_0_5cm_mean_1000, match: proxy}]
+      title: Fish, plants and shading predict presence
+      text: >-
+        Fish, aquatic plants and shading were important predictors of newt presence. Some bedrock types were
+        also important.
+      compare: >-
+        Bedrock is not in our data; the soil layers are the closest. Fish and shading are pond-level and cannot be
+        mapped to cells.
+      figures: [sp-env-dist, pred-candidates]
+  features:
+    - name: bedrock_type
+      evidence_points: [fish-plants-shade]
+      rationale: Dominant bedrock class per cell (BGS geology).
+      status: needs_data
+      closest:
+        - layer: phh2o_0_5cm_mean_1000
+          note: Topsoil pH partly reflects the underlying geology.
+
+- id: buxton2022hj
+  short: Buxton 2022 (Herpetol. J.)
+  authors: Buxton, A. S.
+  year: 2022
+  title: A revised system for interpreting great crested newt habitat suitability indices
+  journal: Herpetological Journal 32(3), 114–119
+  doi: 10.33256/32.3.114119
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: England
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.33256/32.3.114119"}
+  species: [Triturus_cristatus]
+  relevance: direct
+  relevance_note: England-wide eDNA data from over 5,300 ponds.
+  species_match: target
+  region_match: uk
+  scale: site
+  scope: HSI scores and eDNA results from over 5,300 ponds.
+  methods: Pond occupancy compared across HSI categories; new category thresholds proposed.
+  limitations: Pond scale; regional variation acknowledged.
+  read_note: Abstract read.
+  points:
+    - id: hsi-revised
+      topic: methods
+      evidence: context
+      title: The old HSI categories misstate occupancy
+      text: >-
+        The existing categories underestimate occupancy in the lower classes and overestimate it in the higher
+        ones. The median HSI of occupied ponds was 0.7. The author warns that habitat scores are no substitute for
+        surveys.
+      compare: Pond-level context; no cell-level use. The same caution applies to our habitat predictors.
+      figures: []
+
+- id: seccombe2024
+  short: Seccombe & Salguero-Gómez 2024
+  authors: Seccombe, E. & Salguero-Gómez, R.
+  year: 2024
+  title: An improved habitat suitability index for the great crested newt Triturus cristatus
+  journal: Herpetological Journal 34(2), 55–67
+  doi: 10.33256/34.2.5567
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: UK
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.33256/34.2.5567"}
+    - {label: Open access (Oxford repository), url: "https://ora.ox.ac.uk/objects/uuid:70e13fd6-349b-4f07-81f0-517e43683e75/files/s5h73pz01c"}
+  species: [Triturus_cristatus]
+  relevance: indirect
+  relevance_note: UK national datasets, but pond-level.
+  species_match: target
+  region_match: uk
+  scale: site
+  scope: A survey of 288 HSI users and an analysis of national presence/absence datasets.
+  methods: Relative importance of HSI criteria; index changes tested on an independent validation dataset.
+  limitations: Pond scale.
+  read_note: Abstract read.
+  points:
+    - id: new-hsi
+      topic: methods
+      evidence: tested_predictor
+      title: A simpler index predicts presence better
+      text: >-
+        The new HSI uses an arithmetic mean, drops water quality and waterfowl (no significant predictive power),
+        and rescores pond area. It predicted presence and absence better than the original index.
+      compare: Pond-level context only.
+      figures: []
+
+# ---------------------------------------------------------------- Adder
+
+- id: turner2022
+  short: Turner & Maclean 2022
+  authors: Turner, R. K. & Maclean, I. M. D.
+  year: 2022
+  title: "Microclimate-driven trends in spring-emergence phenology in a temperate reptile (Vipera berus): Evidence for a potential \"climate trap\"?"
+  journal: Ecology and Evolution 12(2), e8623
+  doi: 10.1002/ece3.8623
+  pub_type: peer_reviewed_article
+  core: true
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Cornwall, UK (344 sites)
+  period: 1983–2017
+  links:
+    - {label: DOI, url: "https://doi.org/10.1002/ece3.8623"}
+    - {label: PubMed, url: "https://pubmed.ncbi.nlm.nih.gov/35169459/"}
+    - {label: Open access (Europe PMC), url: "https://europepmc.org/article/PMC/PMC8831210"}
+  species: [Vipera_berus]
+  relevance: indirect
+  relevance_note: Cornwall (South West England), not the South East.
+  species_match: target
+  region_match: uk
+  scale: site
+  scope: Historical spring-emergence observations related to modelled microclimate.
+  methods: Mechanistic microclimate model of below- and near-ground temperatures; degree-hour emergence thresholds.
+  limitations: One county; emergence dates come from historical observations.
+  read_note: Abstract and results read via Europe PMC.
+  points:
+    - id: earlier-emergence
+      topic: phenology
+      evidence: mechanism
+      layers: [{layer: tasmin, match: proxy}]
+      title: Emergence has advanced by about four weeks
+      text: >-
+        Emergence was predicted when accumulated degree-hours above 7 °C reached 21. Predicted emergence advanced by
+        28 (± 0.8) days over 1983–2017.
+      compare: Spring records may shift earlier over the years. Compare the monthly distribution for early and recent years.
+      figures: [sp-season]
+    - id: frost-trap
+      topic: climate
+      evidence: mechanism
+      layers: [{layer: groundfrost, match: same}]
+      title: Earlier emergence can increase frost exposure
+      text: >-
+        Spring ground frost at adder sites fell from 385 h (1983) to 146 h (2017). Yet earlier emergence was linked
+        to more post-emergence ground frost at some locations.
+      compare: Ground frost is in our data. Compare it between recorded and other cells.
+      figures: [sp-env-dist, sp-env-map]
+  features:
+    - name: spring_degree_hours
+      evidence_points: [earlier-emergence]
+      rationale: Accumulated spring degree-hours above 7 °C, from daily or hourly temperature.
+      status: needs_data (daily climate)
+      closest:
+        - layer: tasmin
+          note: Annual mean minimum temperature, not spring heat sums.
+        - layer: groundfrost
+          note: Annual ground frost days, not post-emergence frost.
+
+- id: gardner2019
+  short: Gardner et al. 2019
+  authors: Gardner, E., Julian, A., Monk, C. & Baker, J.
+  year: 2019
+  title: "Make the Adder Count: population trends from a citizen science survey of UK adders"
+  journal: Herpetological Journal 29(1), 57–70
+  doi: 10.33256/hj29.1.5770
+  pub_type: peer_reviewed_article
+  core: true
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: UK (260 sites)
+  period: 2005 onwards
+  links:
+    - {label: DOI, url: "https://doi.org/10.33256/hj29.1.5770"}
+    - {label: Publisher (British Herpetological Society, PDF), url: "https://www.thebhs.org/publications/the-herpetological-journal/volume-29-number-1-january-2019/1886-06-i-make-the-adder-count-i-population-trends-from-a-citizen-science-survey-of-uk-adders/file"}
+  species: [Vipera_berus]
+  relevance: direct
+  relevance_note: UK-wide citizen-science monitoring, the kind of data behind NBN adder records.
+  species_match: target
+  region_match: uk
+  scale: site
+  scope: Standardised counts of adders after hibernation at 260 sites.
+  methods: Trend analysis of counts; site factors reported by surveyors.
+  limitations: Sites chosen by volunteers; the end year is not given in the abstract.
+  read_note: Abstract read. Crossref lists only the first author; all four were checked on the publisher page.
+  points:
+    - id: small-sites-decline
+      topic: population
+      evidence: mechanism
+      title: Small populations are declining
+      text: >-
+        Sites with small populations declined significantly on average; the few large sites (<10% of sites)
+        increased weakly. If trends continue, adders will be restricted to a few large sites within 15–20 years.
+      compare: >-
+        Expect some occupied cells to drop out, mostly those with few records. A persistence baseline may
+        overestimate future occupancy.
+      figures: [sp-cells-year, sp-uk-records]
+    - id: emergence-factors
+      topic: phenology
+      evidence: mechanism
+      title: Earlier emergence in males, warm springs and northern sites
+      text: The data showed earlier emergence among males, in warmer springs and at more northerly sites.
+      compare: Spring records should be earlier in warm years. Check the monthly distribution.
+      figures: [sp-season]
+    - id: disturbance
+      topic: habitat
+      evidence: mechanism
+      title: Public disturbance is the most reported pressure
+      text: >-
+        Public pressure or disturbance was the most frequently reported negative factor, followed by habitat
+        management and fragmentation.
+      compare: >-
+        Visitor pressure is not mapped. Busy sites may also be better recorded, which pushes records the
+        other way.
+      figures: [bias-effort]
+
+- id: prestt1971
+  short: Prestt 1971
+  authors: Prestt, I.
+  year: 1971
+  title: An ecological study of the viper Vipera berus in southern Britain
+  journal: Journal of Zoology 164(3), 373–418
+  doi: 10.1111/j.1469-7998.1971.tb01324.x
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: Dorset, southern England
+  period: At least three seasons (years not given in the abstract)
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/j.1469-7998.1971.tb01324.x"}
+  species: [Vipera_berus]
+  relevance: indirect
+  relevance_note: Dorset (South West), heathland similar to parts of the South East.
+  species_match: target
+  region_match: uk
+  scale: site
+  scope: 166 marked adders followed for at least three seasons, 194 post-mortems and an enclosure study.
+  methods: Mark–recapture field study of seasonal activity and habitat use.
+  limitations: One area.
+  read_note: Abstract read.
+  points:
+    - id: two-habitats
+      topic: habitat
+      evidence: mechanism
+      layers: [{layer: elevation_range, match: proxy}]
+      title: Dry high ground in winter, damp meadows in summer
+      text: >-
+        Adders used two distinct habitats: high, dry ground for hibernation and low-lying damp river meadows in
+        summer.
+      compare: >-
+        Both habitats can fall in the same 5 km cell, so elevation range may matter more than mean elevation.
+      figures: [sp-env-dist]
+    - id: feeding-breeding
+      topic: phenology
+      evidence: mechanism
+      title: Feeding June–August; breeding in alternate years
+      text: Feeding occurs mainly from June to August, and the short active season limits breeding to alternate years.
+      compare: Records should be concentrated in the active season. Check the monthly distribution.
+      figures: [sp-season]
+
+- id: stumpel2012
+  short: Stumpel & van der Werf 2012
+  authors: Stumpel, A. H. P. & van der Werf, D. C.
+  year: 2012
+  title: "Reptile habitat preference in heathland: implications for heathland management"
+  journal: Herpetological Journal 22(3), 179–182
+  doi: null
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-07
+  region: A heathland in the north of the Netherlands
+  period: Two years (years not given in the abstract)
+  links:
+    - {label: Publisher (British Herpetological Society), url: "https://www.thebhs.org/publications/the-herpetological-journal/volume-22-number-3-july-2012/670-07-reptile-habitat-preference-in-heathland-implications-for-heathland-management"}
+  species: [Vipera_berus]
+  relevance: indirect
+  relevance_note: Dutch heathland; the abstract gives no adder-specific result.
+  species_match: other
+  region_match: outside_uk
+  scale: site
+  scope: Two-year survey with artificial refuges in different heathland vegetation types; five reptile species including the adder.
+  methods: Randomisation tests of species presence against habitat.
+  limitations: One site. The abstract reports preferences only for slow-worm and viviparous lizard, not for the adder.
+  read_note: Abstract read on the publisher page. The article has no DOI.
+  points:
+    - id: heather-moor-grass
+      topic: habitat
+      evidence: tested_predictor
+      layers: [{layer: nature_lu, match: proxy}]
+      title: Most reptiles in heather with purple moor-grass
+      text: >-
+        Reptile numbers were highest in habitats combining common heather and purple moor-grass, and lowest where
+        common rush dominated. The adder was one of the five species recorded.
+      compare: >-
+        Heathland is not separated in our land-use layers. A heathland cover layer would be a candidate predictor
+        for adders.
+      figures: [pred-candidates]
+  features:
+    - name: heathland_cover
+      evidence_points: [heather-moor-grass]
+      rationale: Share of dwarf-shrub heath per cell (e.g. UKCEH Land Cover Map).
+      status: needs_data
+      closest:
+        - layer: nature_lu
+          note: Natural land use does not separate heathland.
+
+# ---------------------------------------------------------------------------
+# General: species distribution modelling (SDM) methods. No target species;
+# these frame how the predictors are profiled (Predictors tab).
+# ---------------------------------------------------------------------------
+
+- id: austin2002
+  short: Austin 2002
+  authors: Austin, M. P.
+  year: 2002
+  title: "Spatial prediction of species distribution: an interface between ecological theory and statistical modelling"
+  journal: Ecological Modelling 157(2-3), 101-118
+  doi: 10.1016/S0304-3800(02)00205-3
+  pub_type: peer_reviewed_article
+  core: true
+  verification_status: verified
+  last_verified: 2026-12-08
+  region: null
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.1016/S0304-3800(02)00205-3"}
+  species: []
+  relevance: null
+  relevance_note: null
+  species_match: null
+  region_match: null
+  scale: null
+  scope: Conceptual review linking ecological theory, data and statistical models for predicting species distributions.
+  methods: Review.
+  limitations: Plant-focused examples; no test on animal species or on forecasting through time.
+  read_note: >-
+    Metadata checked on Crossref. The abstract is not available through the open APIs used here; the
+    gradient types below summarise the paper's ecological-model section and should be checked against the full text.
+  points:
+    - id: gradient-types
+      topic: methods
+      evidence: context
+      title: Indirect, direct and resource gradients
+      text: >-
+        Separates indirect environmental gradients (e.g. elevation), which have no physiological effect on the
+        species and whose relationship with it is location-specific, from direct gradients (e.g. temperature, pH)
+        and resource gradients (e.g. nutrients, water) that act on the organism.
+      compare: >-
+        Used to label each organiser predictor in the Predictors profile. Elevation and land-use shares are
+        indirect, so their fitted effects may not carry over to another region; temperature, frost and pH are
+        direct. The labels are our reading for animal species, not the paper's.
+      figures: [pred-profile]
+
+- id: elith2009
+  short: Elith & Leathwick 2009
+  authors: Elith, J. & Leathwick, J. R.
+  year: 2009
+  title: "Species Distribution Models: Ecological Explanation and Prediction Across Space and Time"
+  journal: Annual Review of Ecology, Evolution, and Systematics 40, 677-697
+  doi: 10.1146/annurev.ecolsys.110308.120159
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-08
+  region: null
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.1146/annurev.ecolsys.110308.120159"}
+  species: []
+  relevance: null
+  relevance_note: null
+  species_match: null
+  region_match: null
+  scale: null
+  scope: Review of SDM practice across terrestrial, freshwater and marine realms.
+  methods: Review.
+  limitations: General guidance; no results for our species or data.
+  read_note: Abstract read; metadata checked on Crossref.
+  points:
+    - id: predictor-choice
+      topic: methods
+      evidence: context
+      title: Predictor choice, scale and extrapolation shape model realism
+      text: >-
+        Model realism and robustness are influenced by the selection of relevant predictors and of the modelling
+        method, by scale, by how environmental and geographic factors interplay, and by the extent of extrapolation
+        in space and time.
+      compare: >-
+        Our task extrapolates one year ahead in time. Static layers can describe where a species lives, but only
+        the dynamic layers (and the record-history features) can move the forecast from one year to the next.
+      figures: [pred-profile]
+
+- id: stanton2012
+  short: Stanton et al. 2012
+  authors: Stanton, J. C., Pearson, R. G., Horning, N., Ersts, P. & Akçakaya, H. R.
+  year: 2012
+  title: Combining static and dynamic variables in species distribution models under climate change
+  journal: Methods in Ecology and Evolution 3(2), 349-357
+  doi: 10.1111/j.2041-210X.2011.00157.x
+  pub_type: peer_reviewed_article
+  core: true
+  verification_status: verified
+  last_verified: 2026-12-08
+  region: null
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/j.2041-210X.2011.00157.x"}
+  species: []
+  relevance: null
+  relevance_note: null
+  species_match: null
+  region_match: null
+  scale: null
+  scope: How to combine static predictors (e.g. soil) with dynamic climate predictors when projecting distributions.
+  methods: Simulated species; compared using static variables as masks, as model predictors, or leaving them out.
+  limitations: Simulated species and climate-change projections over decades, not a one-year forecast.
+  read_note: Abstract read; metadata checked on Crossref.
+  points:
+    - id: static-in-model
+      topic: methods
+      evidence: context
+      title: Keep static variables in the model with the dynamic ones
+      text: >-
+        Some predictors change over geological time (e.g. soil type) or have no reliable projections (land use),
+        so they are treated as static. Including static variables in the model with the dynamic variables performed
+        better than, or no worse than, using them as masks or excluding them; the gain was largest when static and
+        dynamic variables interact.
+      compare: >-
+        In the organisers' data, terrain and soil never change between years (static) and climate and land use
+        change every year (dynamic). This supports keeping terrain and soil as predictors next to climate, and
+        letting a tree model find static × dynamic interactions.
+      figures: [pred-profile]
+    - id: land-use-held-fixed
+      topic: methods
+      evidence: context
+      title: Land use is worth including even if held fixed
+      text: >-
+        For variables such as land use, including them in the model was better than excluding them, even under the
+        unrealistic assumption that they will not change in the future.
+      compare: >-
+        No 2026 climate or land-use layer exists. With the one-year lag our 2026 forecast uses 2025 values, the same
+        kind of "hold it fixed" assumption.
+      figures: [pred-profile]
+
+- id: dormann2013
+  short: Dormann et al. 2013
+  authors: Dormann, C. F., Elith, J., Bacher, S. et al. (18 authors)
+  year: 2013
+  title: "Collinearity: a review of methods to deal with it and a simulation study evaluating their performance"
+  journal: Ecography 36(1), 27-46
+  doi: 10.1111/j.1600-0587.2012.07348.x
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-08
+  region: null
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/j.1600-0587.2012.07348.x"}
+  species: []
+  relevance: null
+  relevance_note: null
+  species_match: null
+  region_match: null
+  scale: null
+  scope: Review and simulation study of methods for collinear predictors.
+  methods: Simulated data with five predictor-response relationships and eight levels of collinearity; regression and machine-learning methods compared.
+  limitations: Simulated data; thresholds are a rule of thumb.
+  read_note: Abstract read; metadata checked on Crossref.
+  points:
+    - id: r-07
+      topic: methods
+      evidence: context
+      title: "|r| > 0.7 marks harmful collinearity"
+      text: >-
+        Methods designed for collinearity, including tree-based models, did not outperform GLMs with threshold-based
+        pre-selection. All approaches degraded when the collinearity structure changed between training and
+        prediction, and |r| > 0.7 was an appropriate indicator of when collinearity begins to severely distort
+        model estimation.
+      compare: >-
+        The three soil depths of each property correlate well above 0.7 in our data (ρ 0.76–1.00; see the
+        Predictors profile): keep one depth per soil property, or a depth average. The two land-use shares are
+        just below the threshold (ρ −0.65).
+      figures: [pred-profile]
+
+- id: mod2016
+  short: Mod et al. 2016
+  authors: Mod, H. K., Scherrer, D., Luoto, M. & Guisan, A.
+  year: 2016
+  title: "What we use is not what we know: environmental predictors in plant distribution models"
+  journal: Journal of Vegetation Science 27(6), 1308-1322
+  doi: 10.1111/jvs.12444
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-08
+  region: null
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/jvs.12444"}
+  species: []
+  relevance: null
+  relevance_note: null
+  species_match: null
+  region_match: null
+  scale: null
+  scope: Systematic review of the predictors used in plant SDMs.
+  methods: Review of 200 plant SDM studies (2010–2015) and an in-depth review of 40 studies (2000–2015).
+  limitations: About plants; animal SDMs may differ.
+  read_note: Abstract read; metadata checked on Crossref.
+  points:
+    - id: missing-predictors
+      topic: methods
+      evidence: context
+      title: Most SDMs leave out ecophysiologically meaningful predictors
+      text: >-
+        A large majority of plant SDM studies neglected several ecophysiologically meaningful variables
+        (temperature, water, soil nutrients, light, disturbance, biotic interactions), and the number of relevant
+        predictors used stagnated or declined over 15 years. Soil pH and nutrients were among those hard to obtain
+        across whole study extents.
+      compare: >-
+        The organisers' set does include soil pH and nitrogen (SoilGrids). What it lacks for our animal species are
+        habitat-level layers (water bodies, woodland cover, coast), which the species papers ask for; see the
+        candidate features.
+      figures: [pred-profile, pred-candidates]
+
+- id: zurell2020
+  short: Zurell et al. 2020 (ODMAP)
+  authors: Zurell, D., Franklin, J., König, C., Bouchet, P. J., Dormann, C. F., Elith, J. et al. (22 authors)
+  year: 2020
+  title: A standard protocol for reporting species distribution models
+  journal: Ecography 43(9), 1261-1277
+  doi: 10.1111/ecog.04960
+  pub_type: peer_reviewed_article
+  core: false
+  verification_status: verified
+  last_verified: 2026-12-08
+  region: null
+  period: null
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/ecog.04960"}
+  species: []
+  relevance: null
+  relevance_note: null
+  species_match: null
+  region_match: null
+  scale: null
+  scope: The ODMAP protocol (Overview, Data, Model, Assessment, Prediction) for reporting SDMs.
+  methods: Protocol, applied to nine published case studies.
+  limitations: A reporting standard, not a method; says what to document, not which predictors to use.
+  read_note: Abstract read; metadata checked on Crossref.
+  points:
+    - id: odmap
+      topic: methods
+      evidence: context
+      title: Report each modelling step, including the predictors
+      text: >-
+        Proposes ODMAP, whose components reflect the main steps in building SDMs, as a checklist for authors and a
+        structured format for documenting models for transparency and reproducibility.
+      compare: >-
+        The Predictors profile documents the predictor part of ODMAP's Data section: source, native data,
+        aggregation to 5 km, years covered, and whether each layer is static or dynamic.
+      figures: [pred-profile]
+
+- id: isaacpocock2015
+  short: Isaac & Pocock 2015
+  authors: Isaac, N.J.B. & Pocock, M.J.O.
+  year: 2015
+  title: Bias and information in biological records
+  journal: Biological Journal of the Linnean Society 115(3), 522–531
+  pub_type: peer_reviewed_article
+  doi: 10.1111/bij.12532
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/bij.12532"}
+    - {label: Open access (NORA), url: "https://nora.nerc.ac.uk/id/eprint/511158/"}
+  species: []
+  relevance: direct
+  relevance_note: UK biological records (Biological Records Centre), the same kind of data as NBN.
+  scope: Conceptual review of how UK biological records are collected and what they can tell us.
+  methods: Describes hypothetical recording "syndromes" (patterns of recorder behaviour), each with different information content.
+  limitations: Conceptual; no model or benchmark.
+  read_note: Abstract and repository summary only.
+  points:
+    - id: presence-only-no-effort
+      topic: bias
+      evidence: data_bias
+      title: Records are presence-only and rarely state effort
+      text: >-
+        Biological records are typically presence-only and rarely include the sampling protocol or effort,
+        so how much a record tells you depends on the question and on how recorders behaved.
+      compare: >-
+        Our target treats "not recorded" as 0. Check the dataset mix per species: cells covered by structured
+        surveys carry more information about absence than cells with only casual records.
+      figures: [bias-overview, bias-datasets]
+
+- id: isaac2014
+  short: Isaac et al. 2014
+  authors: Isaac, N.J.B., van Strien, A.J., August, T.A., de Zeeuw, M.P. & Roy, D.B.
+  year: 2014
+  title: "Statistics for citizen science: extracting signals of change from noisy ecological data"
+  journal: Methods in Ecology and Evolution 5(10), 1052–1060
+  pub_type: peer_reviewed_article
+  doi: 10.1111/2041-210X.12254
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/2041-210X.12254"}
+    - {label: Open access (NORA), url: "https://nora.nerc.ac.uk/id/eprint/508444/"}
+  species: []
+  relevance: direct
+  relevance_note: Methods built for UK opportunistic records.
+  scope: Simulation comparing methods for trends from unstructured records.
+  methods: Data filters and correction factors for recorder activity, compared by simulation under realistic recording scenarios.
+  limitations: About trend estimation, not one-year-ahead cell forecasts.
+  read_note: Abstract and repository summary only.
+  points:
+    - id: simple-methods-biased
+      topic: methods
+      evidence: data_bias
+      title: Simple methods can hide or invent change
+      text: >-
+        Simple methods are vulnerable to several biases that can hide real change or create false trends.
+        Methods that model the recording process (Frescalo, occupancy-detection) did best.
+      compare: >-
+        Rises in cells recorded per year may reflect recorder activity rather than spread. Effort features
+        partly absorb this; an explicit detection term would go further.
+      figures: [sp-cells-year, bias-effort]
+    - id: list-length-effort
+      topic: features
+      evidence: data_bias
+      title: Record effort when it is collected
+      text: The authors suggest recording sampling intensity at the point of collection to improve these methods.
+      compare: >-
+        Visit-level effort (e.g. list length: species recorded per visit) could be derived from the NBN download
+        and would be a sharper effort covariate than our cell-year counts.
+      figures: [pred-candidates, bias-effort]
+  features:
+    - name: list_length
+      evidence_points: [list-length-effort]
+      rationale: Number of species recorded on the same date and site, as a per-visit effort measure.
+      status: needs_data (all-taxa records)
+      closest:
+        - fig: bias-effort
+          label: effort feature group
+          note: Counts records of the nine target species per cell and year, not per visit.
+
+- id: vanstrien2013
+  short: van Strien et al. 2013
+  authors: van Strien, A.J., van Swaay, C.A.M. & Termaat, T.
+  year: 2013
+  title: Opportunistic citizen science data of animal species produce reliable estimates of distribution trends if analysed with occupancy models
+  journal: Journal of Applied Ecology 50(6), 1450–1458
+  pub_type: peer_reviewed_article
+  doi: 10.1111/1365-2664.12158
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/1365-2664.12158"}
+  species: []
+  relevance: indirect
+  relevance_note: Dutch butterflies and dragonflies, not the contest species.
+  scope: Occupancy trends from opportunistic records compared with standardised monitoring, in the same squares and years.
+  methods: Occupancy-detection models on opportunistic records.
+  limitations: Trends, not forecasts; insect groups only.
+  read_note: Abstract only.
+  points:
+    - id: occupancy-matches-monitoring
+      topic: methods
+      evidence: data_bias
+      title: Occupancy models recover trends from opportunistic data
+      text: >-
+        Distribution trends from opportunistic data matched standardised monitoring, and strong trends were rarely
+        missed, when analysed with occupancy models.
+      compare: >-
+        Supports a detection-aware model as an alternative to treating unrecorded cells as absences.
+        Our forecast target is "recorded", not "present", so detection is part of what is scored.
+      figures: [scoring, bias-effort]
+
+- id: phillips2009
+  short: Phillips et al. 2009
+  authors: Phillips, S.J., Dudík, M., Elith, J., Graham, C.H., Lehmann, A., Leathwick, J. & Ferrier, S.
+  year: 2009
+  title: "Sample selection bias and presence-only distribution models: implications for background and pseudo-absence data"
+  journal: Ecological Applications 19(1), 181–197
+  pub_type: peer_reviewed_article
+  doi: 10.1890/07-2153.1
+  links:
+    - {label: DOI, url: "https://doi.org/10.1890/07-2153.1"}
+  species: []
+  relevance: indirect
+  relevance_note: Static presence-only models; general method.
+  scope: Theory and tests of sampling bias in presence-only distribution models.
+  methods: Proposes target-group background, i.e. background points that share the presences' survey bias.
+  limitations: Static distributions, not year-to-year forecasts.
+  read_note: Abstract and secondary summaries only.
+  points:
+    - id: target-group-background
+      topic: features
+      evidence: data_bias
+      title: Use other species' records to model where people record
+      text: >-
+        Spatial survey bias turns into environmental bias. Background data drawn with the same bias as the
+        presences, e.g. records of related species, corrects much of it.
+      compare: >-
+        Our effort group is a target-group measure built from the nine species. Weighting or sampling
+        training zeros by effort is the closer analogue of the paper's approach.
+      figures: [bias-effort, pred-candidates]
+
+- id: fithian2015
+  short: Fithian et al. 2015
+  authors: Fithian, W., Elith, J., Hastie, T. & Keith, D.A.
+  year: 2015
+  title: "Bias correction in species distribution models: pooling survey and collection data for multiple species"
+  journal: Methods in Ecology and Evolution 6(4), 424–438
+  pub_type: peer_reviewed_article
+  doi: 10.1111/2041-210X.12242
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/2041-210X.12242"}
+    - {label: Preprint (arXiv), url: "https://arxiv.org/abs/1403.7274"}
+  species: []
+  relevance: indirect
+  relevance_note: 36 eucalypt species in south-east Australia.
+  scope: Joint model of presence-only and presence-absence data across species.
+  methods: Shared sampling-bias term across species in a point-process model.
+  limitations: Needs some survey (presence-absence) data.
+  read_note: Abstract only.
+  points:
+    - id: shared-bias-across-species
+      topic: methods
+      evidence: data_bias
+      title: Estimate recording bias jointly across species
+      text: >-
+        Assuming the sampling bias is shared across species lets the model borrow strength, and improved
+        out-of-sample prediction most where a species had little survey data.
+      compare: >-
+        Our pooled models already share information across the nine species. Rare targets (Puffin, Osprey,
+        eagle) are where a shared bias term should help most.
+      figures: [bias-effort, scoring]
+
+- id: valavi2021
+  short: Valavi et al. 2021
+  authors: Valavi, R., Elith, J., Lahoz-Monfort, J.J. & Guillera-Arroita, G.
+  year: 2021
+  title: Modelling species presence-only data with random forests
+  journal: Ecography 44(12), 1731–1742
+  pub_type: peer_reviewed_article
+  doi: 10.1111/ecog.05615
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/ecog.05615"}
+    - {label: Code and tutorial, url: "https://rvalavi.github.io/SDMwithRFs"}
+  species: []
+  relevance: indirect
+  relevance_note: Presence-background data, not presence/absence by year.
+  scope: Default and adapted random forests on simulated and real presence-only data.
+  methods: Compares default RF with weighting, down-sampling and shallow-tree variants.
+  limitations: Static models; ranked by AUC and correlation, not deviance.
+  read_note: Abstract and supporting information summary only.
+  points:
+    - id: rf-default-poor
+      topic: methods
+      evidence: context
+      title: Default random forests struggle with imbalanced presence data
+      text: >-
+        Random forests with default settings perform poorly on presence-background data. Class overlap and
+        imbalance drive it; down-sampling and shallow trees were among the most stable fixes.
+      compare: >-
+        Our random_forest run limits depth with min_samples_leaf and subsamples rows. A balanced down-sampling
+        variant (then recalibrated, since deviance needs honest probabilities) is worth a backtest.
+      figures: [pipeline, scoring]
+
+- id: roberts2017
+  short: Roberts et al. 2017
+  authors: Roberts, D.R., Bahn, V., Ciuti, S., ... & Dormann, C.F.
+  year: 2017
+  title: Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure
+  journal: Ecography 40(8), 913–929
+  pub_type: peer_reviewed_article
+  doi: 10.1111/ecog.02881
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/ecog.02881"}
+  species: []
+  relevance: indirect
+  relevance_note: General guidance for structured data.
+  scope: Review, simulations and case studies of cross-validation for dependent data.
+  methods: Block cross-validation versus random splits.
+  limitations: Blocking can force extrapolation and overstate error.
+  read_note: Abstract and summaries only.
+  points:
+    - id: block-cv
+      topic: methods
+      evidence: context
+      title: Random splits underestimate error on structured data
+      text: >-
+        Ignoring temporal or spatial structure leads to large underestimates of predictive error and rewards
+        non-causal predictors. Block cross-validation was nearly always more appropriate.
+      compare: >-
+        Our rolling-origin backtest already blocks by year, matching the contest. Spatial dependence remains:
+        neighbouring cells share records, so feature selection decisions may still be optimistic.
+      figures: [scoring, pipeline]
+
+- id: araujonew2007
+  short: Araújo & New 2007
+  authors: Araújo, M.B. & New, M.
+  year: 2007
+  title: Ensemble forecasting of species distributions
+  journal: Trends in Ecology & Evolution 22(1), 42–47
+  pub_type: peer_reviewed_article
+  doi: 10.1016/j.tree.2006.09.010
+  links:
+    - {label: DOI, url: "https://doi.org/10.1016/j.tree.2006.09.010"}
+  species: []
+  relevance: indirect
+  relevance_note: Climate-change projections; general method.
+  scope: Review of ensemble forecasting for species distributions.
+  methods: Consensus and probabilistic ways to combine models.
+  limitations: Predates modern stacking and probability calibration.
+  read_note: Abstract and summaries only.
+  points:
+    - id: ensembles
+      topic: methods
+      evidence: context
+      title: Combine models rather than pick one
+      text: Forecasts become more robust when several models are combined and analysed together.
+      compare: >-
+        Our runs win on different species (forests on Pipistrelle and Newt, boosting on Jersey tiger and Otter),
+        so a per-species blend scored on the backtest is a direct test.
+      figures: [scoring]
+
+- id: lawson2014
+  short: Lawson et al. 2014
+  authors: Lawson, C.R., Hodgson, J.A., Wilson, R.J. & Richards, S.A.
+  year: 2014
+  title: Prevalence, thresholds and the performance of presence–absence models
+  journal: Methods in Ecology and Evolution 5, 54–64
+  pub_type: peer_reviewed_article
+  links:
+    - {label: Repository record, url: "https://ecite.utas.edu.au/118707"}
+  species: []
+  relevance: indirect
+  relevance_note: General guidance on evaluation metrics.
+  scope: Framework for classifying model performance metrics.
+  methods: Sorts metrics by prevalence dependence and by whether they need thresholds.
+  limitations: Conceptual; no contest-style deviance comparisons.
+  read_note: Abstract only.
+  points:
+    - id: prevalence-dependent-metrics
+      topic: methods
+      evidence: context
+      title: Use likelihood-based metrics when absolute probabilities matter
+      text: >-
+        When the absolute predicted probability matters, use prevalence-dependent, continuous metrics such as
+        likelihood-based ones, rather than threshold metrics.
+      compare: >-
+        The contest's binomial deviance is such a metric, so totals differ across species with prevalence.
+        Compare against the prevalence baseline, and use AUC only to separate ranking from calibration.
+      figures: [scoring]
+
+# ---- Species-specific
+
+- id: biggs2015
+  short: Biggs et al. 2015
+  authors: Biggs, J., Ewald, N., Valentini, A., Gaboriaud, C., Dejean, T. et al.
+  year: 2015
+  title: Using eDNA to develop a national citizen science-based monitoring programme for the great crested newt (Triturus cristatus)
+  journal: Biological Conservation 183, 19–28
+  pub_type: peer_reviewed_article
+  doi: 10.1016/j.biocon.2014.11.029
+  links:
+    - {label: DOI, url: "https://doi.org/10.1016/j.biocon.2014.11.029"}
+    - {label: Open access (Kent), url: "https://kar.kent.ac.uk/54245/"}
+  species: [Triturus_cristatus]
+  relevance: direct
+  relevance_note: Great crested newt in England.
+  scope: Pond eDNA sampling by volunteers, compared with torch counts, bottle trapping and egg searches.
+  methods: Field comparison of detection methods.
+  limitations: Detection study, not a distribution model.
+  read_note: Abstract and summaries only.
+  points:
+    - id: edna-detection
+      topic: bias
+      evidence: data_bias
+      title: eDNA detects newts better than traditional surveys
+      text: >-
+        eDNA was more effective than standard methods at detecting presence, and volunteers could collect samples
+        after limited training. It led to the PondNet scheme (2015–2017).
+      compare: >-
+        The spread of eDNA surveys, including for development licensing, can raise records without any change in
+        newts. Check records by dataset for survey-driven jumps.
+      figures: [bias-datasets, sp-cells-year]
+
+- id: barlow2015
+  short: Barlow et al. 2015
+  authors: Barlow, K.E., Briggs, P.A., Haysom, K.A., Hutson, A.M., Lechiara, N.L., Racey, P.A., Walsh, A.L. & Langton, S.D.
+  year: 2015
+  title: "Citizen science reveals trends in bat populations: the National Bat Monitoring Programme in Great Britain"
+  journal: Biological Conservation (2015)
+  pub_type: peer_reviewed_article
+  doi: 10.1016/j.biocon.2014.11.022
+  links:
+    - {label: DOI, url: "https://doi.org/10.1016/j.biocon.2014.11.022"}
+  species: [Pipistrellus_pipistrellus]
+  relevance: direct
+  relevance_note: British bats including common pipistrelle, 1997–2012.
+  scope: Population trends for 10 bat species or groups from 3,500+ volunteers.
+  methods: Standardised volunteer surveys (field and roost counts).
+  limitations: Later work questions how robust the trends are to site-selection bias.
+  read_note: Abstract and summaries only.
+  points:
+    - id: structured-bat-surveys
+      topic: bias
+      evidence: data_bias
+      title: Structured volunteer surveys drive bat records
+      text: >-
+        The National Bat Monitoring Programme uses standardised surveys and trained volunteers; trends were
+        stable or increasing for all species in at least one survey type.
+      compare: >-
+        Pipistrelle records follow survey schemes, e.g. the 2016 spike. Check records by dataset, and treat
+        scheme years as effort, not range change.
+      figures: [bias-datasets, sp-cells-year]
+
+# ---- Modelling framework papers (Pipeline › SDM framework). Metadata checked on Crossref 2026-12-11.
+
+- id: araujo2019
+  short: Araújo et al. 2019
+  authors: Araújo, M.B., Anderson, R.P., Márcia Barbosa, A. et al. (13 authors)
+  year: 2019
+  title: Standards for distribution models in biodiversity assessments
+  journal: Science Advances 5, eaat4858
+  doi: 10.1126/sciadv.aat4858
+  pub_type: peer_reviewed_article
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1126/sciadv.aat4858"}
+  species: []
+  relevance: indirect
+  relevance_note: General standard for building and reporting distribution models.
+  scope: Best-practice standards for species distribution models used in biodiversity assessments.
+  methods: Expert review; criteria graded from deficient to gold standard.
+  limitations: Written for assessments in general, not one-year forecasts.
+  read_note: Abstract read; metadata checked on Crossref. Also the reading list of the organisers' SDM training.
+  points:
+    - id: standards
+      topic: methods
+      evidence: context
+      title: Rate each modelling stage against explicit standards
+      text: >-
+        Proposes standards for the response data, the predictor data, model building and model evaluation,
+        each graded from deficient to gold, so users can judge how much to trust a distribution model.
+      compare: >-
+        The framework on the Pipeline tab follows these stages: data (steps 1–2), predictors (3), model
+        building (4–6) and evaluation (7).
+      figures: [framework]
+
+- id: barbetmassin2012
+  short: Barbet-Massin et al. 2012
+  authors: Barbet-Massin, M., Jiguet, F., Albert, C.H. & Thuiller, W.
+  year: 2012
+  title: "Selecting pseudo-absences for species distribution models: how, where and how many?"
+  journal: Methods in Ecology and Evolution 3, 327–338
+  doi: 10.1111/j.2041-210X.2011.00172.x
+  pub_type: peer_reviewed_article
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/j.2041-210X.2011.00172.x"}
+  species: []
+  relevance: indirect
+  relevance_note: Our zeros are unrecorded cells, i.e. pseudo-absences.
+  scope: How the number and placement of pseudo-absences change model accuracy, across modelling methods.
+  methods: Simulated species; several pseudo-absence strategies and model types.
+  limitations: Presence-only setting; we have every cell of the grid as a candidate negative.
+  read_note: Abstract read; metadata checked on Crossref.
+  points:
+    - id: pa-choice
+      topic: methods
+      evidence: context
+      title: How many pseudo-absences, and where, depends on the model
+      text: >-
+        The best number and placement of pseudo-absences differ between modelling techniques; randomly
+        selected pseudo-absences gave the most reliable models in their tests.
+      compare: >-
+        We use every unrecorded cell as a 0 (train_regions all, negative_sample_rate 1); both are config
+        options that could be tested.
+      figures: [framework]
+
+- id: leonardi2024
+  short: Leonardi et al. 2024
+  authors: Leonardi, M., Colucci, M., Pozzi, A.V. et al.
+  year: 2024
+  title: "tidysdm: Leveraging the flexibility of tidymodels for species distribution modelling in R"
+  journal: Methods in Ecology and Evolution 15, 1789–1795
+  doi: 10.1111/2041-210X.14406
+  pub_type: peer_reviewed_article
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/2041-210X.14406"}
+  species: []
+  relevance: indirect
+  relevance_note: A complete, reproducible SDM workflow.
+  scope: An R package that runs the whole SDM workflow (data, thinning, spatial blocks, ensembles) in tidymodels.
+  methods: Software paper.
+  limitations: R workflow; ours is Python.
+  read_note: Abstract read; metadata checked on Crossref.
+  points:
+    - id: workflow
+      topic: methods
+      evidence: context
+      title: One scripted workflow from data to ensemble
+      text: >-
+        Implements species distribution modelling inside tidymodels, with spatial cross-validation and
+        ensembles, so a whole analysis is one reproducible script.
+      compare: >-
+        Our equivalent is config-driven runs (configs/*.yaml) and the forecast CLI rather than one notebook.
+      figures: [framework]
+
+- id: koldasbayeva2025
+  short: Koldasbayeva & Zaytsev 2025
+  authors: Koldasbayeva, D. & Zaytsev, A.
+  year: 2025
+  title: Foundation for unbiased cross-validation of spatio-temporal models for Species Distribution Modeling
+  journal: Ecological Informatics 92, 103521
+  doi: 10.1016/j.ecoinf.2025.103521
+  pub_type: peer_reviewed_article
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1016/j.ecoinf.2025.103521"}
+    - {label: arXiv, url: "https://arxiv.org/abs/2502.03480"}
+  species: []
+  relevance: indirect
+  relevance_note: Cross-validation for spatio-temporal SDMs with tree ensembles.
+  scope: Compares random, spatial, environmental, spatio-temporal and forward-chaining cross-validation.
+  methods: GBM, XGBoost, LightGBM and random forest on spatio-temporal occurrence data.
+  limitations: Other species and regions; AUC-based.
+  read_note: Abstract and highlights read; metadata checked on Crossref.
+  points:
+    - id: random-cv-optimistic
+      topic: methods
+      evidence: context
+      title: Random cross-validation overstates skill; test out of time
+      text: >-
+        Random cross-validation overestimated AUC by up to 0.16 under spatial autocorrelation. The authors
+        recommend blocking that matches the autocorrelation, tuning with blocked CV, and a final evaluation
+        on external, out-of-time data.
+      compare: >-
+        Our backtest is forward chaining by year, with choices made on 2021–2023 and confirmed on 2024–2025.
+      figures: [framework, scoring]
+
+- id: sousaguedes2026
+  short: Sousa-Guedes et al. 2026
+  authors: Sousa-Guedes, D., Barbosa, A.M., Arenas-Castro, S., Campos, J.C. & Sillero, N.
+  year: 2026
+  title: "When Good Fit Goes Bad: Identifying and Minimising Overfitting in Ecological Niche Models"
+  journal: Journal of Biogeography 53, e70165
+  doi: 10.1111/jbi.70165
+  pub_type: peer_reviewed_article
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/jbi.70165"}
+  species: []
+  relevance: indirect
+  relevance_note: Overfitting signs and remedies, relevant to feature selection.
+  scope: Review of how to detect and reduce overfitting in correlative niche models.
+  methods: Literature review.
+  limitations: Niche models in general; no results for our species.
+  read_note: Abstract read; metadata checked on Crossref.
+  points:
+    - id: overfit-signs
+      topic: methods
+      evidence: context
+      title: Signs of overfitting, and how to expose it
+      text: >-
+        Warning signs include a large gap between training and test performance, fragmented or implausible
+        maps and unrealistic response curves. Spatial or environmental cross-validation and comparison with
+        null models expose overfitting better; start from simple, interpretable models.
+      compare: >-
+        Every feature set is compared with the prevalence and persistence baselines, and a chosen set must
+        also win on the holdout years.
+      figures: [framework, features]
+
+- id: guisan2002
+  short: Guisan et al. 2002
+  authors: Guisan, A., Edwards, T.C. & Hastie, T.
+  year: 2002
+  title: "Generalized linear and generalized additive models in studies of species distributions: setting the scene"
+  journal: Ecological Modelling 157, 89–100
+  doi: 10.1016/S0304-3800(02)00204-1
+  pub_type: peer_reviewed_article
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1016/S0304-3800(02)00204-1"}
+  species: []
+  relevance: indirect
+  relevance_note: Reference for GLM and GAM in SDMs.
+  scope: Introduction to GLMs and GAMs for species distribution data.
+  methods: Review.
+  limitations: Static distributions.
+  read_note: Metadata checked on Crossref.
+  points:
+    - id: glm-gam
+      topic: methods
+      evidence: context
+      title: GLM and GAM as the regression baseline for SDMs
+      text: >-
+        Sets out generalized linear and additive models as standard tools for modelling species
+        distributions, with GAMs allowing smooth, non-linear responses.
+      compare: Our logistic model is the GLM; a GAM is planned for interpretation (P3).
+      figures: [framework]
+
+- id: phillips2006
+  short: Phillips et al. 2006
+  authors: Phillips, S.J., Anderson, R.P. & Schapire, R.E.
+  year: 2006
+  title: Maximum entropy modeling of species geographic distributions
+  journal: Ecological Modelling 190, 231–259
+  doi: 10.1016/j.ecolmodel.2005.03.026
+  pub_type: peer_reviewed_article
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1016/j.ecolmodel.2005.03.026"}
+  species: []
+  relevance: indirect
+  relevance_note: Reference for MaxEnt.
+  scope: Introduces MaxEnt for presence-only distribution modelling.
+  methods: Method paper with comparison against GARP.
+  limitations: Presence-background; output is relative suitability.
+  read_note: Metadata checked on Crossref.
+  points:
+    - id: maxent
+      topic: methods
+      evidence: context
+      title: MaxEnt models presence against background
+      text: >-
+        Introduces maximum entropy modelling for presence-only data, contrasting presences with background
+        points.
+      compare: >-
+        We have presence and pseudo-absence for every cell and need calibrated probabilities for deviance, so
+        MaxEnt is listed but not used.
+      figures: [framework]
+
+- id: elith2008
+  short: Elith et al. 2008
+  authors: Elith, J., Leathwick, J.R. & Hastie, T.
+  year: 2008
+  title: A working guide to boosted regression trees
+  journal: Journal of Animal Ecology 77, 802–813
+  doi: 10.1111/j.1365-2656.2008.01390.x
+  pub_type: peer_reviewed_article
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/j.1365-2656.2008.01390.x"}
+  species: []
+  relevance: indirect
+  relevance_note: Reference for boosted trees (our HGB and LightGBM).
+  scope: Practical guide to fitting and tuning boosted regression trees in ecology.
+  methods: Tutorial with a freshwater fish example.
+  limitations: One case study.
+  read_note: Metadata checked on Crossref.
+  points:
+    - id: brt
+      topic: methods
+      evidence: context
+      title: Boosted trees fit non-linear responses and interactions
+      text: >-
+        Explains boosted regression trees for ecology: they fit non-linear responses and interactions, and
+        need learning rate, tree complexity and number of trees chosen together.
+      compare: HistGradientBoosting and LightGBM are our main models.
+      figures: [framework]
+
+- id: breiman2001
+  short: Breiman 2001
+  authors: Breiman, L.
+  year: 2001
+  title: Random Forests
+  journal: Machine Learning 45, 5–32
+  doi: 10.1023/A:1010933404324
+  pub_type: peer_reviewed_article
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1023/A:1010933404324"}
+  species: []
+  relevance: indirect
+  relevance_note: Reference for random forests.
+  scope: Introduces random forests.
+  methods: Method paper.
+  limitations: Not ecological.
+  read_note: Metadata checked on Crossref.
+  points:
+    - id: rf
+      topic: methods
+      evidence: context
+      title: Random forests average many decorrelated trees
+      text: >-
+        Random forests grow many trees on bootstrap samples with a random subset of predictors at each split
+        and average them.
+      compare: random_forest and random_forest_per_species runs.
+      figures: [framework]
+
+- id: cutler2007
+  short: Cutler et al. 2007
+  authors: Cutler, D.R., Edwards, T.C., Beard, K.H. et al.
+  year: 2007
+  title: Random forests for classification in ecology
+  journal: Ecology 88, 2783–2792
+  doi: 10.1890/07-0539.1
+  pub_type: peer_reviewed_article
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1890/07-0539.1"}
+  species: []
+  relevance: indirect
+  relevance_note: Random forests in ecology.
+  scope: Applies random forests to ecological classification problems, including species presence.
+  methods: Comparison with other classifiers on ecological data.
+  limitations: Classification accuracy, not calibrated probabilities.
+  read_note: Metadata checked on Crossref.
+  points:
+    - id: rf-ecology
+      topic: methods
+      evidence: context
+      title: Random forests classify ecological data accurately
+      text: >-
+        Random forests gave high classification accuracy on ecological data compared with other common
+        classifiers, and their variable importance helps interpretation.
+      compare: Our forests are scored on deviance, which also needs calibration.
+      figures: [framework]
+
+- id: thuiller2009
+  short: Thuiller et al. 2009
+  authors: Thuiller, W., Lafourcade, B., Engler, R. & Araújo, M.B.
+  year: 2009
+  title: BIOMOD – a platform for ensemble forecasting of species distributions
+  journal: Ecography 32, 369–373
+  doi: 10.1111/j.1600-0587.2008.05742.x
+  pub_type: peer_reviewed_article
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/j.1600-0587.2008.05742.x"}
+  species: []
+  relevance: indirect
+  relevance_note: Ensemble SDMs; biomod2 is used in the organisers' training.
+  scope: Software platform that fits several SDM algorithms and combines them.
+  methods: Software paper.
+  limitations: Static, presence/pseudo-absence workflow.
+  read_note: Metadata checked on Crossref.
+  points:
+    - id: ensemble
+      topic: methods
+      evidence: context
+      title: Fit several algorithms and combine them
+      text: BIOMOD fits several modelling techniques to the same data and combines their projections into an ensemble.
+      compare: forecast/blend.py combines our runs, with weights fitted on earlier years only.
+      figures: [framework]
+
+- id: mackenzie2003
+  short: MacKenzie et al. 2003
+  authors: MacKenzie, D.I., Nichols, J.D., Hines, J.E., Knutson, M.G. & Franklin, A.B.
+  year: 2003
+  title: Estimating site occupancy, colonization, and local extinction when a species is detected imperfectly
+  journal: Ecology 84, 2200–2207
+  doi: 10.1890/02-3090
+  pub_type: peer_reviewed_article
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1890/02-3090"}
+  species: []
+  relevance: indirect
+  relevance_note: Persistence and colonization, separated from detection.
+  scope: Dynamic occupancy models with colonization, local extinction and imperfect detection.
+  methods: Likelihood model for repeated surveys over seasons.
+  limitations: Needs repeat visits within a season, which NBN records lack.
+  read_note: Metadata checked on Crossref.
+  points:
+    - id: occupancy-dynamics
+      topic: population
+      evidence: context
+      title: Occupancy changes through colonization and extinction, seen through detection
+      text: >-
+        Occupancy in one season depends on occupancy in the previous season through colonization and local
+        extinction, and a species can be present but undetected.
+      compare: >-
+        Our history features stand in for persistence; detection features stand in for the chance a present
+        species is recorded. P1-1 tests how much of the history signal is the observer.
+      figures: [framework, features]
+
+- id: ogle2015
+  short: Ogle et al. 2015
+  authors: Ogle, K., Barber, J.J., Barron-Gafford, G.A. et al.
+  year: 2015
+  title: Quantifying ecological memory in plant and ecosystem processes
+  journal: Ecology Letters 18, 221–235
+  doi: 10.1111/ele.12399
+  pub_type: peer_reviewed_article
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/ele.12399"}
+  species: []
+  relevance: indirect
+  relevance_note: Lagged and cumulative effects of the environment.
+  scope: A framework for estimating how past conditions (antecedent effects) shape current responses.
+  methods: Stochastic antecedent models in a Bayesian framework.
+  limitations: Plants and ecosystems, not animals.
+  read_note: Metadata checked on Crossref.
+  points:
+    - id: memory
+      topic: climate
+      evidence: mechanism
+      title: Responses depend on several past years, not only the last one
+      text: >-
+        Current ecological responses can depend on environmental conditions over many past periods, with
+        weights that can be estimated from data.
+      compare: Basis for P1-2, lagged and cumulative climate for newt, adder, Jersey tiger and pipistrelle.
+      figures: [framework, features]
+
+- id: dormann2007
+  short: Dormann et al. 2007
+  authors: Dormann, C.F., McPherson, J.M., Araújo, M.B. et al.
+  year: 2007
+  title: "Methods to account for spatial autocorrelation in the analysis of species distributional data: a review"
+  journal: Ecography 30, 609–628
+  doi: 10.1111/j.2007.0906-7590.05171.x
+  pub_type: peer_reviewed_article
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/j.2007.0906-7590.05171.x"}
+  species: []
+  relevance: indirect
+  relevance_note: Spatial autocorrelation in distribution data.
+  scope: Review of methods that account for spatial autocorrelation in species distribution analyses.
+  methods: Review with simulated data.
+  limitations: Inference on coefficients rather than forecasting.
+  read_note: Metadata checked on Crossref.
+  points:
+    - id: sac
+      topic: methods
+      evidence: context
+      title: Spatial autocorrelation must be handled, not ignored
+      text: >-
+        Reviews methods for spatially autocorrelated species data, including autocovariates built from
+        neighbouring observations, and shows that ignoring autocorrelation can bias results.
+      compare: >-
+        nbr and range are autocovariates of this kind. Coordinates (loc) are checked separately for
+        memorising places (P0-4).
+      figures: [framework, features]
+
+- id: rapacciuolo2014
+  short: Rapacciuolo et al. 2014
+  authors: Rapacciuolo, G., Roy, D.B., Gillings, S. & Purvis, A.
+  year: 2014
+  title: "Temporal validation plots: quantifying how well correlative species distribution models predict species' range changes over time"
+  journal: Methods in Ecology and Evolution 5, 407–420
+  doi: 10.1111/2041-210X.12181
+  pub_type: peer_reviewed_article
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/2041-210X.12181"}
+    - {label: SPHERE-PPL training, url: "https://sphere-ppl.org/VBD-Hub-Training/resources/biodiversity-modelling.html"}
+  species: []
+  relevance: indirect
+  relevance_note: Validating models on later time periods; cited by the organisers' SDM training.
+  scope: A method to test whether SDMs predict changes in range over time, not only the range at one time.
+  methods: Temporal validation plots comparing predicted and observed change between periods.
+  limitations: Two-period atlas comparison rather than yearly forecasts.
+  read_note: Metadata checked on Crossref; recommended in the organisers' training handout.
+  points:
+    - id: temporal-validation
+      topic: methods
+      evidence: context
+      title: Validate on a later period, not only by discrimination
+      text: >-
+        Proposes temporal validation plots to measure how well a model fitted on one period predicts range
+        change in a later one, which single-period discrimination measures do not capture.
+      compare: Our yearly backtest is a temporal validation; persistence is the baseline for change.
+      figures: [framework, scoring]
+
+- id: valavi2022
+  short: Valavi et al. 2022
+  authors: Valavi, R., Guillera-Arroita, G., Lahoz-Monfort, J.J. & Elith, J.
+  year: 2022
+  title: "Predictive performance of presence-only species distribution models: a benchmark study with reproducible code"
+  journal: Ecological Monographs 92, e01486
+  doi: 10.1002/ecm.1486
+  pub_type: peer_reviewed_article
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1002/ecm.1486"}
+  species: []
+  relevance: indirect
+  relevance_note: Benchmark of SDM algorithms.
+  scope: Compares many presence-only SDM methods on a standard benchmark of species and regions.
+  methods: Benchmark with independent presence-absence evaluation data.
+  limitations: Presence-only data and static distributions.
+  read_note: Abstract read; metadata checked on Crossref.
+  points:
+    - id: benchmark
+      topic: methods
+      evidence: context
+      title: Tuned methods and ensembles beat defaults
+      text: >-
+        Across a large benchmark, well-tuned methods and ensembles performed best; default settings were often
+        not optimal.
+      compare: forecast/tune.py tunes on the search years and keeps the result only if it wins on the holdout.
+      figures: [framework]
+
+- id: elith2006
+  short: Elith et al. 2006
+  authors: Elith, J., Graham, C.H., Anderson, R.P., Dudík, M. et al. (27 authors)
+  year: 2006
+  title: "Novel methods improve prediction of species' distributions from occurrence data"
+  journal: Ecography 29, 129–151
+  doi: 10.1111/j.2006.0906-7590.04596.x
+  pub_type: peer_reviewed_article
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1111/j.2006.0906-7590.04596.x"}
+  species: []
+  relevance: indirect
+  relevance_note: The benchmark behind the usual SDM model list.
+  scope: Compares 16 modelling methods on 226 species in six regions with independent evaluation data.
+  methods: Benchmark of presence-only methods, evaluated on presence-absence data.
+  limitations: Presence-only data and static distributions.
+  read_note: Abstract read; metadata checked on Crossref.
+  points:
+    - id: model-benchmark
+      topic: methods
+      evidence: context
+      title: Newer methods, such as boosted trees and MaxEnt, outperform older ones
+      text: >-
+        Across many species and regions, newer methods (including boosted regression trees and MaxEnt)
+        predicted distributions better than established methods.
+      compare: The basis of our candidate list; boosted trees are our main model.
+      figures: [framework]
+
+- id: chen2016
+  short: Chen & Guestrin 2016
+  authors: Chen, T. & Guestrin, C.
+  year: 2016
+  title: "XGBoost: A Scalable Tree Boosting System"
+  journal: Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 785–794
+  doi: 10.1145/2939672.2939785
+  pub_type: conference_proceedings
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: DOI, url: "https://doi.org/10.1145/2939672.2939785"}
+  species: []
+  relevance: indirect
+  relevance_note: Reference for XGBoost.
+  scope: A scalable gradient tree boosting system.
+  methods: Method and software paper.
+  limitations: Not ecological.
+  read_note: Metadata checked on Crossref.
+  points:
+    - id: xgboost
+      topic: methods
+      evidence: context
+      title: XGBoost, a regularised gradient tree boosting system
+      text: Describes XGBoost, a scalable implementation of regularised gradient tree boosting.
+      compare: Same model family as our HGB and LightGBM, so not run separately.
+      figures: [framework]
+
+- id: ke2017
+  short: Ke et al. 2017
+  authors: Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q. & Liu, T.-Y.
+  year: 2017
+  title: "LightGBM: A Highly Efficient Gradient Boosting Decision Tree"
+  journal: Advances in Neural Information Processing Systems 30, 3146–3154
+  doi: null
+  pub_type: conference_proceedings
+  verification_status: verified
+  last_verified: 2026-12-11
+  links:
+    - {label: NeurIPS, url: "https://proceedings.neurips.cc/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf"}
+  species: []
+  relevance: indirect
+  relevance_note: Reference for LightGBM (no DOI; NeurIPS proceedings).
+  scope: Histogram-based gradient boosting with gradient-based sampling and feature bundling.
+  methods: Method paper with benchmarks.
+  limitations: Not ecological.
+  read_note: Checked on the NeurIPS proceedings site.
+  points:
+    - id: lightgbm
+      topic: methods
+      evidence: context
+      title: LightGBM, fast histogram-based gradient boosting
+      text: >-
+        Introduces gradient-based one-side sampling and exclusive feature bundling, which speed up gradient
+        boosted trees by up to over 20 times with almost the same accuracy.
+      compare: Our lightgbm model; scikit-learn's HistGradientBoosting uses the same histogram approach.
+      figures: [framework]

@@ -1,0 +1,9 @@
+# Per-species logistic regression on history, effort and environment.
+run_name: logistic
+features:
+  groups: [climate, landuse, terrain, soil, hist, nbr, region, effort]
+model:
+  name: logistic
+  pooled: false
+  params:
+    C: 0.1

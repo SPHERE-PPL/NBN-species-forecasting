@@ -1,0 +1,52 @@
+[14:21:12] Selection 'hgb_mixed': 9 species, 21 candidate groups, search [2021, 2022, 2023], holdout [2024, 2025]
+[14:23:27] Panel 5 km: 1,824,039 rows x 120 features
+[14:25:28] Pooled model (climate+landuse+terrain+soil+loc+hist+nbr+region+effort+taxeff+rivers+species) scored in 121s
+[14:27:39]   Euplagia_quadripunctaria round 1: add range -> 115.3 (+19.94%)
+[14:29:31]   Euplagia_quadripunctaria round 2: add landcover -> 107.2 (+6.96%)
+[14:31:41] Euplagia_quadripunctaria: search own 107.2 vs pooled 131.7 -> own model
+[14:31:41] Euplagia_quadripunctaria: climate+landuse+terrain+soil+loc+hist+nbr+region+effort+range+landcover | holdout 160.5 -> 148.6 | ADOPTED (63 backtests, 373s)
+[14:34:08]   Fratercula_arctica round 1: drop hist -> 6.2 (+6.24%)
+[14:35:52]   Fratercula_arctica round 2: add landcover -> 6.0 (+2.25%)
+[14:37:40]   Fratercula_arctica round 3: add trend -> 5.8 (+3.18%)
+[14:39:42] Fratercula_arctica: search own 6.6 vs pooled 6.8 -> own model
+[14:39:42] Fratercula_arctica: climate+landuse+terrain+soil+loc+nbr+region+effort+landcover+trend | holdout 1.9 -> 2.1 | kept start set (82 backtests, 481s)
+[14:42:14]   Haliaeetus_albicilla round 1: drop climate -> 146.7 (+8.25%)
+[14:44:10]   Haliaeetus_albicilla round 2: drop effort -> 140.8 (+3.99%)
+[14:45:43]   Haliaeetus_albicilla round 3: drop soil -> 138.2 (+1.84%)
+[14:46:52]   Haliaeetus_albicilla round 4: drop landuse -> 132.7 (+3.95%)
+[14:48:08] Haliaeetus_albicilla: search own 132.7 vs pooled 106.0 -> pooled model
+[14:48:08] Haliaeetus_albicilla: terrain+loc+hist+nbr+region | holdout 149.3 -> 130.8 | ADOPTED (101 backtests, 506s)
+[14:50:26]   Lutra_lutra round 1: add landcover -> 354.0 (+2.50%)
+[14:52:40]   Lutra_lutra round 2: add taxeff -> 351.5 (+0.71%)
+[14:55:05]   Lutra_lutra round 3: add range -> 348.4 (+0.90%)
+[14:57:36]   Lutra_lutra round 4: add recorders -> 342.6 (+1.65%)
+[15:00:29] Lutra_lutra: search own 342.6 vs pooled 372.5 -> own model
+[15:00:29] Lutra_lutra: climate+landuse+terrain+soil+loc+hist+nbr+region+effort+landcover+taxeff+range+recorders | holdout 279.1 -> 274.5 | ADOPTED (101 backtests, 741s)
+[15:02:51]   Pipistrellus_pipistrellus round 1: drop climate -> 775.3 (+0.66%)
+[15:04:38]   Pipistrellus_pipistrellus round 2: add taxeff -> 771.7 (+0.46%)
+[15:06:37]   Pipistrellus_pipistrellus round 3: add range -> 763.4 (+1.08%)
+[15:08:47]   Pipistrellus_pipistrellus round 4: drop landuse -> 761.8 (+0.21%)
+[15:11:03] Pipistrellus_pipistrellus: search own 780.4 vs pooled 777.4 -> pooled model
+[15:11:03] Pipistrellus_pipistrellus: terrain+soil+loc+hist+nbr+region+effort+taxeff+range | holdout 709.9 -> 710.3 | kept start set (101 backtests, 633s)
+[15:13:21]   Sciurus_vulgaris round 1: drop landuse -> 59.4 (+1.07%)
+[15:15:15]   Sciurus_vulgaris round 2: drop soil -> 58.6 (+1.34%)
+[15:16:37]   Sciurus_vulgaris round 3: add rivers -> 58.0 (+1.10%)
+[15:18:11] Sciurus_vulgaris: search own 60.1 vs pooled 61.6 -> own model
+[15:18:11] Sciurus_vulgaris: climate+terrain+loc+hist+nbr+region+effort+rivers | holdout 27.8 -> 27.9 | kept start set (82 backtests, 428s)
+[15:20:24]   Triturus_cristatus round 1: add recorders -> 510.3 (+0.27%)
+[15:22:34] Triturus_cristatus: search own 511.7 vs pooled 522.9 -> own model
+[15:22:34] Triturus_cristatus: climate+landuse+terrain+soil+loc+hist+nbr+region+effort+recorders | holdout 440.6 -> 441.2 | kept start set (44 backtests, 263s)
+[15:22:34] Panel 10 km: 144,396 rows x 120 features
+[15:22:43] Pooled model (climate+landuse+terrain+soil+loc+hist+nbr+region+effort+taxeff+rivers+species) scored in 10s
+[15:23:27]   Pandion_haliaetus round 1: add landcover -> 468.0 (+0.88%)
+[15:24:08]   Pandion_haliaetus round 2: add range -> 465.7 (+0.50%)
+[15:24:50]   Pandion_haliaetus round 3: drop loc -> 464.2 (+0.32%)
+[15:25:30]   Pandion_haliaetus round 4: add recorders -> 463.0 (+0.26%)
+[15:26:17] Pandion_haliaetus: search own 463.0 vs pooled 465.6 -> own model
+[15:26:17] Pandion_haliaetus: climate+landuse+terrain+soil+hist+nbr+region+effort+landcover+range+recorders | holdout 680.9 -> 678.7 | ADOPTED (101 backtests, 214s)
+[15:27:01]   Vipera_berus round 1: drop effort -> 118.5 (+1.68%)
+[15:27:33]   Vipera_berus round 2: drop soil -> 116.9 (+1.34%)
+[15:27:55]   Vipera_berus round 3: add recorders -> 115.3 (+1.37%)
+[15:28:23] Vipera_berus: search own 115.3 vs pooled 119.3 -> own model
+[15:28:23] Vipera_berus: climate+landuse+terrain+loc+hist+nbr+region+recorders | holdout 135.3 -> 134.2 | ADOPTED (82 backtests, 126s)
+[15:28:23] Wrote /home/emma/Documents/NBN-species-forecasting/outputs/selection/hgb_mixed/selection.yaml, /home/emma/Documents/NBN-species-forecasting/outputs/selection/hgb_mixed/search_log.csv and /home/emma/Documents/NBN-species-forecasting/configs/hgb_mixed.yaml

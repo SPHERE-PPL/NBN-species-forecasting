@@ -1,0 +1,21 @@
+# Random search over HGB settings for the pooled hgb_taxeff model (forecast/tune.py).
+# Chosen on selection.search_years (2021-2023), checked on selection.holdout_years (2024-2025).
+run_name: tune_hgb
+features:
+  groups: [climate, landuse, terrain, soil, loc, hist, nbr, region, effort, taxeff, rivers, species]
+model:
+  name: hgb
+  pooled: true
+tune:
+  n_trials: 24
+  seed: 0
+  space:
+    learning_rate: [0.02, 0.03, 0.05, 0.08]
+    max_iter: [200, 300, 500, 800]
+    max_leaf_nodes: [15, 31, 63]
+    min_samples_leaf: [20, 50, 100, 200, 400]
+    l2_regularization: [0.0, 1.0, 3.0, 10.0]
+    max_features: [0.3, 0.5, 0.8, 1.0]
+    model.recency_half_life: [null, 5, 10, 20]
+  write_config: configs/hgb_tuned.yaml
+  run_name_out: hgb_tuned

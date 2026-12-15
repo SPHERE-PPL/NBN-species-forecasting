@@ -1,0 +1,10 @@
+# Random forest, one model across all species (see forecast/models.py for the design notes).
+run_name: random_forest
+model:
+  name: random_forest
+  pooled: true
+  params:
+    n_estimators: 300
+    min_samples_leaf: 50    # bigger = smoother, less extreme probabilities
+    max_features: 0.3       # share of features tried at each split
+    max_samples: 0.25       # share of training rows each tree bootstraps

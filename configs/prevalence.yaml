@@ -1,0 +1,8 @@
+# Baseline: each species' recent share of recorded target cells, the same for every cell.
+run_name: prevalence
+features:
+  groups: [hist]          # unused by the model; kept small so the run is fast
+model:
+  name: prevalence
+  params:
+    window: 3

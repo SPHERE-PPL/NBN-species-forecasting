@@ -1,0 +1,13 @@
+# hgb_taxeff (one model for all species) except Jersey tiger, Otter and Red squirrel, which get
+# their own model with the feature sets from outputs/selection/hgb_mixed. These three are the
+# species whose own model beat the shared one on both 2021-2023 and 2024-2025.
+run_name: hgb_mixed3
+model:
+  name: hgb
+  pooled: true
+features:
+  groups: [climate, landuse, terrain, soil, loc, hist, nbr, region, effort, taxeff, rivers, species]
+  per_species:
+    Euplagia_quadripunctaria: [climate, landuse, terrain, soil, loc, hist, nbr, region, effort, range, landcover]
+    Lutra_lutra: [climate, landuse, terrain, soil, loc, hist, nbr, region, effort, landcover, taxeff, range, recorders]
+    Sciurus_vulgaris: [climate, landuse, terrain, soil, loc, hist, nbr, region, effort]

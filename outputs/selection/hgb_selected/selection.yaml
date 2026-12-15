@@ -1,0 +1,363 @@
+selection:
+  start_groups:
+  - climate
+  - landuse
+  - terrain
+  - soil
+  - loc
+  - hist
+  - nbr
+  - region
+  - effort
+  candidate_groups:
+  - climate
+  - landuse
+  - terrain
+  - soil
+  - loc
+  - hist
+  - nbr
+  - region
+  - effort
+  - taxeff
+  - rivers
+  - range
+  - climchg
+  - lucchg
+  - coast
+  - recorders
+  - trend
+  search_years:
+  - 2021
+  - 2022
+  - 2023
+  holdout_years:
+  - 2024
+  - 2025
+  min_gain_pct: 0.2
+  min_years_better: 2
+  max_rounds: 10
+  n_jobs: 5
+  threads_per_job: 4
+  write_config: configs/hgb_selected.yaml
+species:
+  Euplagia_quadripunctaria:
+    start:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    selected: &id001
+    - landuse
+    - terrain
+    - loc
+    - hist
+    - effort
+    - range
+    - trend
+    adopted: true
+    use: *id001
+    search_mean:
+      start: 143.95672369310182
+      selected: 88.62424764320527
+    holdout:
+      start:
+      - 108.61287574770012
+      - 212.4586902330518
+      selected:
+      - 80.99741996547928
+      - 216.464200081824
+    holdout_mean:
+      start: 160.53578299037596
+      selected: 148.73081002365166
+  Fratercula_arctica:
+    start: &id002
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    selected:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - nbr
+    - region
+    - effort
+    adopted: false
+    use: *id002
+    search_mean:
+      start: 6.588788761161058
+      selected: 6.1777898081467155
+    holdout:
+      start:
+      - 1.8073281753470392
+      - 2.0350396460354583
+      selected:
+      - 1.7758024945141684
+      - 2.1183526398053942
+    holdout_mean:
+      start: 1.9211839106912487
+      selected: 1.9470775671597813
+  Haliaeetus_albicilla:
+    start:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    selected: &id003
+    - terrain
+    - loc
+    - hist
+    - nbr
+    - region
+    adopted: true
+    use: *id003
+    search_mean:
+      start: 159.83595082916864
+      selected: 132.7478784654194
+    holdout:
+      start:
+      - 123.50829778548243
+      - 175.01764144791767
+      selected:
+      - 102.28725323020029
+      - 159.22178955871644
+    holdout_mean:
+      start: 149.26296961670005
+      selected: 130.75452139445838
+  Lutra_lutra:
+    start:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    selected: &id004
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    - rivers
+    - taxeff
+    - range
+    adopted: true
+    use: *id004
+    search_mean:
+      start: 363.1148305941411
+      selected: 346.7917714294886
+    holdout:
+      start:
+      - 253.58744852081108
+      - 304.5409043145842
+      selected:
+      - 246.72287805258995
+      - 299.4068848685743
+    holdout_mean:
+      start: 279.06417641769764
+      selected: 273.0648814605821
+  Pipistrellus_pipistrellus:
+    start: &id005
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    selected:
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    - taxeff
+    - range
+    adopted: false
+    use: *id005
+    search_mean:
+      start: 780.410691073062
+      selected: 761.764225056224
+    holdout:
+      start:
+      - 692.6061293755056
+      - 727.1324289635169
+      selected:
+      - 700.1798969037732
+      - 720.327055615538
+    holdout_mean:
+      start: 709.8692791695112
+      selected: 710.2534762596556
+  Sciurus_vulgaris:
+    start: &id006
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    selected:
+    - climate
+    - terrain
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    - rivers
+    adopted: false
+    use: *id006
+    search_mean:
+      start: 60.06910628891044
+      selected: 57.98728619454698
+    holdout:
+      start:
+      - 37.19843489240429
+      - 18.321651440680466
+      selected:
+      - 35.775199311090695
+      - 20.05709626124348
+    holdout_mean:
+      start: 27.76004316654238
+      selected: 27.916147786167087
+  Triturus_cristatus:
+    start: &id007
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    selected:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    - recorders
+    adopted: false
+    use: *id007
+    search_mean:
+      start: 511.74167320938824
+      selected: 510.3345523005055
+    holdout:
+      start:
+      - 484.11129633741825
+      - 397.1505116451753
+      selected:
+      - 491.321037416316
+      - 391.06982240723846
+    holdout_mean:
+      start: 440.6309039912968
+      selected: 441.19542991177724
+  Pandion_haliaetus:
+    start: &id008
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    selected:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    - range
+    adopted: false
+    use: *id008
+    search_mean:
+      start: 472.15372953982205
+      selected: 468.3489280946692
+    holdout:
+      start:
+      - 547.4037537967025
+      - 814.3967228924143
+      selected:
+      - 556.2743484262935
+      - 823.1044793759479
+    holdout_mean:
+      start: 680.9002383445584
+      selected: 689.6894139011207
+  Vipera_berus:
+    start:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    selected: &id009
+    - climate
+    - landuse
+    - terrain
+    - loc
+    - hist
+    - nbr
+    - region
+    - recorders
+    adopted: true
+    use: *id009
+    search_mean:
+      start: 120.51179454150007
+      selected: 115.29514613862138
+    holdout:
+      start:
+      - 123.50757487848118
+      - 147.0035789592415
+      selected:
+      - 123.74050155500731
+      - 144.69374612055023
+    holdout_mean:
+      start: 135.25557691886135
+      selected: 134.2171238377788

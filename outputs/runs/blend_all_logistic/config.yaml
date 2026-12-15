@@ -1,0 +1,43 @@
+run_name: blend_all_logistic
+model:
+  name: blend
+  pooled: true
+  params:
+    window: 3
+    weights: true
+    weight_step: 0.1
+    calibrate: false
+    penalty: 2.0
+    clip: true
+    clips:
+    - 0.0001
+    - 0.0003
+    - 0.001
+    - 0.003
+    - 0.01
+    members:
+    - bm_hgb
+    - bm_hgb_recency
+    - bm_hgb_detect
+    - bm_hgb_mixed3
+    - bm_hgb_t15
+    - bm_lgbm
+    - bm_rf
+    - bm_hgb_clean
+    - bm_logistic
+features:
+  groups: []
+  per_species: {}
+backtest_years:
+- 2021
+- 2022
+- 2023
+- 2024
+- 2025
+forecast_year: 2026
+clip:
+- 0.001
+- 0.999
+grid_10km:
+  border_rule: touching
+  include_off_grid: false

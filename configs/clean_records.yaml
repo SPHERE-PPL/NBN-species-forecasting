@@ -1,0 +1,14 @@
+# Overlay: read all nine species from the v2 files (code/process_species_v2.py) instead of the
+# organisers' *_processed.csv. The organisers' files cap each 5 km cell at 100 records drawn
+# across all years and drop records whose cell has a missing environment value, which loses
+# 5-30% of recorded cell-years (docs/data_processing_v2.md). max_uncertainty_5km (5000 m)
+# still keeps only records placed within 5 km.
+#   python -m forecast run -c configs/hgb_taxeff.yaml -c configs/clean_records.yaml
+species_files:
+  Euplagia_quadripunctaria: {5km: euplagia_quadripunctaria_processed_5km_v2.csv}
+  Fratercula_arctica: {5km: fratercula_arctica_processed_5km_v2.csv}
+  Haliaeetus_albicilla: {5km: haliaeetus_albicilla_processed_5km_v2.csv}
+  Lutra_lutra: {5km: lutra_lutra_processed_5km_v2.csv}
+  Pipistrellus_pipistrellus: {5km: pipistrellus_pipistrellus_processed_5km_v2.csv}
+  Sciurus_vulgaris: {5km: sciurus_vulgaris_processed_5km_v2.csv}
+  Triturus_cristatus: {5km: triturus_cristatus_processed_5km_v2.csv}

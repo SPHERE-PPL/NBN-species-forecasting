@@ -1,0 +1,154 @@
+[02:14:38] Run 'bm_lgbm': model=lightgbm pooled=True species=9 border_rule=touching
+[02:16:03] Panel 5 km (7 species): 1,824,039 rows x 76 features
+[02:16:03] Panel 10 km (2 species): 144,396 rows x 76 features
+[02:16:18] Backtest 2018: done in 15s
+[02:16:35] Backtest 2019: done in 17s
+[02:16:52] Backtest 2020: done in 17s
+[02:17:11] Backtest 2021: done in 18s
+[02:17:34] Backtest 2022: done in 23s
+[02:17:54] Backtest 2023: done in 20s
+[02:18:15] Backtest 2024: done in 21s
+[02:18:36] Backtest 2025: done in 22s
+
+Backtest (mean over years; deviance summed over target cells; 10 km border rule: touching):
+                           deviance   auc  n_recorded  mean_p
+species                                                      
+Euplagia_quadripunctaria    219.982 0.894      42.250   0.072
+Fratercula_arctica            4.797 0.861       0.250   0.001
+Haliaeetus_albicilla         70.829 0.912       9.375   0.011
+Lutra_lutra                 295.598 0.837      49.000   0.069
+Pandion_haliaetus           447.302 0.924     155.875   0.173
+Pipistrellus_pipistrellus   710.086 0.775     182.375   0.220
+Sciurus_vulgaris             43.927 0.942      14.875   0.020
+Triturus_cristatus          489.413 0.783      84.125   0.155
+Vipera_berus                130.634 0.933      59.625   0.254
+MEAN (all species)          268.063 0.873      66.417   0.108
+
+Same backtest with the inside border rule for 10 km species:
+                    deviance   auc  n_recorded  mean_p
+species                                               
+Pandion_haliaetus    441.530 0.925     154.625   0.174
+Vipera_berus         116.478 0.926      52.500   0.272
+MEAN (all species)   265.849 0.873      65.486   0.110
+[02:19:04] Forecast 2026: wrote 9 files to /home/emma/Documents/NBN-species-forecasting/outputs/runs/bm_lgbm/submission
+[02:19:05] Run 'bm_rf': model=random_forest pooled=False species=9 border_rule=touching
+[02:20:29] Panel 5 km (7 species): 1,824,039 rows x 67 features
+[02:20:29] Panel 10 km (2 species): 144,396 rows x 67 features
+[02:23:47] Backtest 2018: done in 198s
+[02:27:23] Backtest 2019: done in 216s
+[02:31:16] Backtest 2020: done in 233s
+[02:35:28] Backtest 2021: done in 253s
+[02:40:11] Backtest 2022: done in 282s
+[02:45:17] Backtest 2023: done in 306s
+[02:50:44] Backtest 2024: done in 327s
+[02:56:32] Backtest 2025: done in 349s
+
+Backtest (mean over years; deviance summed over target cells; 10 km border rule: touching):
+                           deviance   auc  n_recorded  mean_p
+species                                                      
+Euplagia_quadripunctaria    229.568 0.895      42.250   0.078
+Fratercula_arctica            7.285 0.657       0.250   0.002
+Haliaeetus_albicilla         77.161 0.757       9.375   0.010
+Lutra_lutra                 298.943 0.824      49.000   0.072
+Pandion_haliaetus           443.067 0.924     155.875   0.173
+Pipistrellus_pipistrellus   698.455 0.772     182.375   0.237
+Sciurus_vulgaris             44.812 0.948      14.875   0.020
+Triturus_cristatus          499.554 0.787      84.125   0.163
+Vipera_berus                134.657 0.930      59.625   0.273
+MEAN (all species)          270.389 0.833      66.417   0.114
+
+Same backtest with the inside border rule for 10 km species:
+                    deviance   auc  n_recorded  mean_p
+species                                               
+Pandion_haliaetus    437.087 0.925     154.625   0.174
+Vipera_berus         119.542 0.925      52.500   0.291
+MEAN (all species)   268.045 0.832      65.486   0.116
+[03:02:45] Forecast 2026: wrote 9 files to /home/emma/Documents/NBN-species-forecasting/outputs/runs/bm_rf/submission
+[03:02:46] Run 'bm_hgb_t15': model=hgb pooled=True species=9 border_rule=touching
+[03:04:11] Panel 5 km (7 species): 1,824,039 rows x 76 features
+[03:04:11] Panel 10 km (2 species): 144,396 rows x 76 features
+[03:05:05] Backtest 2018: done in 54s
+[03:06:03] Backtest 2019: done in 58s
+[03:07:03] Backtest 2020: done in 61s
+[03:08:07] Backtest 2021: done in 63s
+[03:09:13] Backtest 2022: done in 66s
+[03:10:23] Backtest 2023: done in 70s
+[03:11:36] Backtest 2024: done in 73s
+[03:12:52] Backtest 2025: done in 76s
+
+Backtest (mean over years; deviance summed over target cells; 10 km border rule: touching):
+                           deviance   auc  n_recorded  mean_p
+species                                                      
+Euplagia_quadripunctaria    216.070 0.895      42.250   0.070
+Fratercula_arctica            4.686 0.905       0.250   0.001
+Haliaeetus_albicilla         71.265 0.914       9.375   0.011
+Lutra_lutra                 296.313 0.839      49.000   0.068
+Pandion_haliaetus           450.094 0.924     155.875   0.173
+Pipistrellus_pipistrellus   705.164 0.777     182.375   0.220
+Sciurus_vulgaris             43.546 0.943      14.875   0.020
+Triturus_cristatus          485.463 0.786      84.125   0.149
+Vipera_berus                131.583 0.932      59.625   0.252
+MEAN (all species)          267.132 0.879      66.417   0.107
+
+Same backtest with the inside border rule for 10 km species:
+                    deviance   auc  n_recorded  mean_p
+species                                               
+Pandion_haliaetus    444.470 0.925     154.625   0.173
+Vipera_berus         116.982 0.926      52.500   0.269
+MEAN (all species)   264.884 0.879      65.486   0.109
+[03:14:11] Forecast 2026: wrote 9 files to /home/emma/Documents/NBN-species-forecasting/outputs/runs/bm_hgb_t15/submission
+[03:14:12] Blend 'blend_calibrate': 1 members ['bm_hgb'], window 3, years available 2018-2025
+[03:14:14] Variants (mean deviance over species):
+ weights calibrate  clip  dev_2021  dev_2022  dev_2023  dev_2024  dev_2025  mean_2021_23  mean_2024_25  mean_all
+   False     False False    264.07    290.13    300.42    258.48    294.74        284.87        276.61    281.57
+   False     False  True    263.96    290.23    300.36    258.38    294.64        284.85        276.51    281.51
+   False     slope False    262.20    292.71    302.02    262.22    291.93        285.64        277.07    282.21
+   False     slope  True    262.97    293.07    302.02    262.22    291.93        286.02        277.07    282.44
+   False      full False    265.96    296.60    312.63    263.75    293.42        291.73        278.58    286.47
+   False      full  True    266.89    296.96    312.57    263.75    293.42        292.14        278.58    286.72
+
+Blend backtest (mean over years):
+                           deviance   auc  n_recorded  mean_p
+species                                                      
+Euplagia_quadripunctaria    138.819 0.914      29.400   0.035
+Fratercula_arctica            4.963 0.493       0.200   0.001
+Haliaeetus_albicilla        106.533 0.891      14.400   0.024
+Lutra_lutra                 351.005 0.840      56.600   0.081
+Pandion_haliaetus           525.093 0.906     172.800   0.196
+Pipistrellus_pipistrellus   745.193 0.764     195.200   0.274
+Sciurus_vulgaris             52.153 0.926      16.200   0.020
+Triturus_cristatus          493.263 0.789      98.400   0.116
+Vipera_berus                124.941 0.941      61.600   0.259
+MEAN (all species)          282.440 0.829      71.644   0.112
+[03:14:14] Wrote /home/emma/Documents/NBN-species-forecasting/outputs/runs/blend_calibrate
+[03:14:15] Blend 'blend_all': 7 members ['bm_hgb', 'bm_hgb_recency', 'bm_hgb_detect', 'bm_hgb_mixed3', 'bm_hgb_t15', 'bm_lgbm', 'bm_rf'], window 3, years available 2018-2025
+[03:22:28] Variants (mean deviance over species):
+ weights calibrate  clip  dev_2021  dev_2022  dev_2023  dev_2024  dev_2025  mean_2021_23  mean_2024_25  mean_all
+   False     False False    257.86    285.75    296.28    254.61    294.07        279.96        274.34    277.72
+   False     False  True    257.84    285.98    296.20    254.61    293.98        280.01        274.30    277.72
+   False     slope False    256.02    286.78    298.72    259.47    292.03        280.51        275.75    278.60
+   False     slope  True    255.89    287.14    298.63    259.47    292.13        280.55        275.80    278.65
+   False      full False    261.94    289.81    308.16    260.58    294.90        286.64        277.74    283.08
+   False      full  True    261.81    290.17    308.07    260.46    294.90        286.68        277.68    283.08
+    True     False False    257.73    282.38    293.46    253.26    294.64        277.86        273.95    276.29
+    True     False  True    257.61    282.69    293.41    253.17    294.58        277.90        273.88    276.29
+    True     slope False    255.06    283.27    295.46    259.24    293.01        277.93        276.13    277.21
+    True     slope  True    254.93    283.63    295.37    259.06    293.44        277.98        276.25    277.28
+    True      full False    257.99    286.84    301.62    259.56    299.46        282.15        279.51    281.09
+    True      full  True    257.85    287.20    301.54    259.38    300.35        282.19        279.86    281.26
+
+Blend backtest (mean over years):
+                           deviance   auc  n_recorded  mean_p
+species                                                      
+Euplagia_quadripunctaria    134.466 0.929      29.400   0.038
+Fratercula_arctica            4.314 0.493       0.200   0.000
+Haliaeetus_albicilla        106.721 0.889      14.400   0.024
+Lutra_lutra                 326.482 0.855      56.600   0.076
+Pandion_haliaetus           527.396 0.908     172.800   0.193
+Pipistrellus_pipistrellus   742.541 0.762     195.200   0.274
+Sciurus_vulgaris             48.247 0.941      16.200   0.021
+Triturus_cristatus          481.656 0.806      98.400   0.122
+Vipera_berus                123.738 0.943      61.600   0.259
+MEAN (all species)          277.285 0.836      71.644   0.112
+[03:24:08] Wrote /home/emma/Documents/NBN-species-forecasting/outputs/runs/blend_all
+ALL DONE

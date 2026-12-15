@@ -1,0 +1,426 @@
+# The modelling framework shown in the dashboard: Pipeline › SDM framework, and the Features tab.
+#
+# Edit this file to plan work and record what is done; the dashboard reads it at build time.
+# `refs` are literature.yaml ids; the dashboard shows each as a chip with its DOI link, and
+# `python -m forecast dashboard` fails if an id is missing from literature.yaml.
+#
+# status (steps, tiles, items, experiments):
+#   done      built and in use
+#   partial   built in part, or built but not yet tested the way the framework asks
+#   running   an experiment is computing now
+#   planned   agreed, not built yet
+#   blocked   cannot be built now (the note says why)
+#   dropped   tried or considered and not used (the note says why)
+#
+# items[].groups: feature groups in forecast/features.py. The dashboard checks that a `done` item's
+# groups exist, and the ablation charts use the same group names.
+
+steps:
+  - id: inputs
+    kind: inputs
+    tiles:
+      - {title: "NBN Records", sub: "9 species, raw downloads", status: done}
+      - {title: "Environment", sub: "HadUK, LUH2, elevation, SoilGrids", status: done}
+      - title: External Data
+        sub: "extra_data/: 7 files (hover to list)"
+        status: done
+        items:                     # shown on hover: file, then what it holds (extra_data/SOURCES.md)
+          - [taxon_effort_5km.csv.gz, "NBN Atlas records per cell, year and taxon group"]
+          - [recorders_5km.csv.gz, "Distinct recorders and datasets per cell and year"]
+          - [river_km_5km.csv, "River length per cell (OS Open Rivers)"]
+          - [landcover_5km.csv, "Habitat shares, ponds and roads (OS Open Zoomstack)"]
+          - [population_5km.csv, "Residents per cell, 2021 (UKCEH)"]
+          - [sssi_5km.csv, "Share of the cell in Sites of Special Scientific Interest"]
+          - [gcn_ponds_5km.csv, "Great crested newt eDNA pond surveys, 2017-2019"]
+
+  - id: scope
+    n: 0
+    title: Question and scale
+    sub: what is predicted, where, at what grain
+    status: done
+    text:
+      - >-
+        The label is whether the species was recorded in a cell in a year, not whether it was present.
+        Recording effort and detection are therefore part of what we predict, and features that describe
+        them are legitimate.
+      - >-
+        Grain: 5 km cells (10 km for Osprey and Adder, issue SPHERE-PPL/NBN-species-forecasting#2). Extent:
+        training on the whole UK, scoring in each species' target region. Time: one year ahead (2026).
+        Metric: binomial deviance, equal weight per species.
+    refs: [araujo2019, zurell2020]
+
+  - id: preprocess
+    n: 1
+    title: Data preprocessing
+    sub: data quality / CRS / 5 km & 10 km / year alignment
+    status: done
+    text:
+      - >-
+        Verified records only, coordinate uncertainty filters, duplicates dropped, records joined to the
+        contest grid. Environment for label year t comes from gridden_env_{t−1}. External data are
+        summed or averaged onto the same 5 km cells (10 km cells combine their four children).
+    refs: [araujo2019, isaac2014]
+    tab: [data, bias]
+
+  - id: panel
+    n: 2
+    title: Grid–year panel dataset
+    sub: species × cell × year; unrecorded cells = 0
+    status: done
+    text:
+      - >-
+        One row per species, cell and label year. A cell without a record that year is a 0. These are
+        pseudo-absences, not confirmed absences: the species may have been there unrecorded.
+      - >-
+        Choices that set the negatives: training on every UK cell (train_regions: all) and keeping every
+        0 (negative_sample_rate: 1). Both are config options.
+    refs: [barbetmassin2012, phillips2009]
+
+  - id: leakage
+    kind: rule
+    title: "Leakage rule: a feature for year t uses only data up to t−1"
+    status: done
+    text:
+      - >-
+        Holds for records, effort and environment. Exception to note in the report: landcover (OS
+        Zoomstack), roads and 2021 population are present-day snapshots used for every year.
+
+  - id: features
+    n: 3
+    title: Feature engineering
+    sub: six directions; one framework, per-species sets
+    status: partial
+    kind: directions
+    text:
+      - >-
+        Every feature is reduced to the cell × year unit before it enters the panel. Feature groups are
+        registered in forecast/features.py; each species can switch groups on or off. Status per
+        direction is on the Features tab.
+    refs: [elith2009, dormann2013, ogle2015, mackenzie2003, dormann2007]
+    tab: [features]
+
+  - id: splits
+    n: 4
+    title: Leakage-safe temporal splits
+    sub: forward-chaining, search 2021–23 / holdout 2024–25
+    status: done
+    text:
+      - >-
+        Outer loop: for each test year T in 2021–2025, train on label years from 2000 to T−1 and predict
+        every target cell in T (expanding window, forward chaining).
+      - >-
+        Feature search and tuning choose on 2021–2023 and adopt a choice only if it also wins on
+        2024–2025; blend weights for year T are fitted on the years before T only. Because 2024–2025
+        also decided what was adopted (and which run was submitted), it is a validation set, not an
+        untouched test: the backtest scores are somewhat optimistic for the final pick. The only
+        untouched test is 2026.
+      - >-
+        Not used: random k-fold. It mixes years and neighbouring cells between training and test, which
+        inflates scores under spatial and temporal autocorrelation. Spatial blocks are not needed for
+        the headline score, because the contest predicts the same cells next year; blocks are used to put
+        confidence intervals on score differences (P0-5).
+    refs: [koldasbayeva2025, roberts2017, rapacciuolo2014]
+    tab: [scoring]
+
+  - id: selection
+    n: 5
+    title: Feature selection and ablation
+    sub: fixed model, years, region and score
+    status: done
+    text:
+      - >-
+        Done: greedy per-species search over feature groups (forecast/select.py), adopted only if it
+        also wins on the holdout years.
+      - >-
+        Done: ablation ladder (add one block at a time from a history-only baseline), leave one
+        group out and leave one block out from the full set, all with one hgb model per species,
+        default settings, 2021–2025, target regions, deviance. Results on the Features tab.
+    refs: [sousaguedes2026, dormann2013]
+    tab: [features]
+
+  - id: models
+    n: 6
+    title: Candidate models
+    sub: null models, GLM, boosted trees, forests
+    status: partial
+    kind: models
+    tiles:
+      - {title: "Prevalence (null)", status: done, refs: [sousaguedes2026], note: "null model: every comparison is also made against it"}
+      - {title: "Historical baseline (persistence)", status: done, refs: [rapacciuolo2014]}
+      - {title: "Logistic regression (GLM)", status: done, refs: [guisan2002], species_refs: [evans2010, rushton1999, sansom2016, hale2012, lintott2015biocon, lintott2015plos, stephenson2025], note: "the model family most used in studies of the nine species; several add random effects (GLMM), which ours does not"}
+      - {title: "GAM", status: planned, refs: [guisan2002], species_refs: [hale2012, gili2020], note: "P3: smooth responses for interpretation; gili2020 adds a spatial smooth of easting and northing"}
+      - {title: "HistGradientBoosting", status: done, refs: [elith2008, ke2017]}
+      - {title: "LightGBM", status: done, refs: [ke2017, koldasbayeva2025]}
+      - {title: "Random forest", status: done, refs: [breiman2001, cutler2007, valavi2021]}
+      - {title: "MaxEnt", status: dropped, refs: [phillips2006, valavi2022], species_refs: [buchanan2025micro], note: "presence-background method; outputs relative suitability, not the probability deviance scores; for red squirrel it reached only AUC 0.50–0.57"}
+      - {title: "CatBoost / XGBoost", status: dropped, refs: [chen2016, koldasbayeva2025], note: "same model family as HGB and LightGBM; little expected gain"}
+      - {title: "Climate envelope (BIOCLIM)", status: dropped, refs: [], species_refs: [stephenson2025], note: "a climate-only model was weak for Jersey tiger (AUC 0.649)"}
+      - {title: "Occupancy-detection model", status: dropped, refs: [mackenzie2003, vanstrien2013], species_refs: [sheehy2018, buxton2022sr], note: "needs repeat visits we do not have; the detection option (taxeff) approximates it; future work"}
+      - {title: "Population / dispersal model", status: dropped, refs: [], species_refs: [sansom2016, rushton1999, maxted2026], note: "spread from occupied cells is covered by the nbr and range features instead; future work"}
+    basis: >-
+      Chosen from SDM benchmarks (Elith et al. 2006; Valavi et al. 2022), a comparison of tree ensembles under
+      spatio-temporal cross-validation (Koldasbayeva & Zaytsev 2025), and the GAM of the organisers' biomod2 training.
+    basis_refs: [elith2006, valavi2022, koldasbayeva2025, guisan2002]
+    text:
+      - >-
+        Boosted trees are the main model. Null models (prevalence, persistence) are kept in every
+        comparison so a gain is always measured against "no model" and "last year again".
+      - >-
+        Studies of the nine species themselves mostly use GLMs, GLMMs and GAMs, then occupancy-detection
+        models, habitat indices and population models; none uses boosted trees or random forests. The tree models rest on
+        the general SDM benchmarks instead. "Used for these species" lists the species studies per model.
+    refs: [valavi2022, elith2008]
+    tab: [results]
+
+  - id: evaluation
+    n: 7
+    title: Model evaluation
+    sub: deviance / AUC / calibration / overfitting checks
+    status: done
+    loop_to: features
+    text:
+      - >-
+        Done: deviance per species and year, AUC, calibration plots, per-cell deviance maps, skill against
+        the prevalence and persistence baselines.
+      - >-
+        Done (P0-5): 95 % intervals on score differences from a 50 km block bootstrap, and scores split by
+        cell history (persistent, nearby, new) to show where the skill comes from. Features tab.
+    refs: [sousaguedes2026, roberts2017]
+    tab: [results]
+
+  - id: ensemble
+    n: 8
+    title: Probability calibration and ensemble
+    sub: used only where the backtest shows a gain
+    status: done
+    text:
+      - >-
+        forecast/blend.py averages finished runs and calibrates them; weights are fitted on earlier
+        out-of-sample years only.
+    refs: [araujonew2007, thuiller2009]
+    tab: [experiments]
+
+  - id: forecast
+    n: 9
+    title: Final 2026 forecast
+    sub: 9 species / probabilities / submission
+    status: done
+    text:
+      - >-
+        The chosen run is refitted on all label years up to 2025 and predicts 2026 from 2025 data.
+    tab: [results]
+
+  - id: report
+    n: 10
+    title: Report
+    sub: 1,000 words, ODMAP structure
+    status: planned
+    text:
+      - >-
+        Due with the submission on 14 December 2026. ODMAP sections map onto steps 0–9 above.
+    refs: [zurell2020, leonardi2024]
+
+directions:
+  - id: environmental
+    title: Environmental
+    color: --s3
+    question: Which conditions make a cell suitable?
+    items:
+      - {name: "Annual climate (HadUK)", groups: [climate], status: done}
+      - {name: "Land use (LUH2)", groups: [landuse], status: done}
+      - {name: "Terrain", groups: [terrain], status: done}
+      - {name: "Soil (SoilGrids)", groups: [soil], status: done}
+      - {name: "Habitat shares (OS Zoomstack)", groups: [landcover], status: done, external: true}
+      - {name: "Rivers (OS Open Rivers)", groups: [rivers], status: done, external: true}
+      - {name: "Coast", groups: [coast], status: done}
+      - {name: "Protected sites (SSSI)", groups: [protected], status: done, external: true}
+      - name: Lagged and cumulative climate (ecological memory)
+        groups: [climlag]
+        status: partial
+        priority: P1
+        note: "Built on branch feature-engineering (group climlag): the year before last, 3-year means and 3-year extremes. Tested (P1-2): no consistent gain, so not in the shared set; stays a candidate for per-species selection."
+        refs: [ogle2015]
+      - name: Seasonal climate (bioclim-style)
+        status: blocked
+        priority: P3
+        note: needs HadUK monthly grids, which need a CEDA login (extra_data/SOURCES.md).
+
+  - id: historical
+    title: Historical
+    color: --s1
+    question: Was it recorded here before? (persistence, site fidelity)
+    items:
+      - {name: "Own-cell lags and windows", groups: [hist], status: done}
+      - {name: "Years since last record", groups: [hist], status: done}
+      - name: Persistence vs observer test (history with and without effort)
+        status: done
+        priority: P0
+        note: "Ladder: adding detection to history and neighbours changes holdout deviance by -1.0 % (5 / 9 species). Dropping hist from the full set costs only +0.3 %: neighbours, range and recorders carry most of the same signal."
+        refs: [mackenzie2003, isaac2014]
+      - name: Reporting rate (species records / all records in the cell)
+        groups: [rrate]
+        status: partial
+        priority: P1
+        note: "Built on branch feature-engineering (group rrate): share of visited years and of records that are this species. Tested (P1-1): small, mixed gain; stays a candidate for per-species selection."
+        refs: [isaac2014]
+
+  - id: temporal
+    title: Temporal
+    color: --s7
+    question: Is the species spreading or retreating, and is the year unusual?
+    items:
+      - {name: "Regional and UK prevalence windows", groups: [region], status: done}
+      - {name: "Climate anomaly and trend", groups: [climchg], status: done}
+      - {name: "Land-use change", groups: [lucchg], status: done}
+      - {name: "Label year", groups: [trend], status: done}
+      - {name: "Recency weighting (model option)", status: done}
+      - name: Regional prevalence slope
+        status: planned
+        priority: P2
+        note: expansion or contraction rate in the cell's region.
+
+  - id: spatial
+    title: Spatial
+    color: --s5
+    question: Is it nearby? (spatial autocorrelation, dispersal, connectivity)
+    items:
+      - {name: "8-neighbour occupancy", groups: [nbr], status: done}
+      - {name: "Range edge (distance, share within 15 / 30 km)", groups: [range], status: done}
+      - {name: "Coordinates", groups: [loc], status: done}
+      - name: Coordinate reliance check
+        status: done
+        priority: P0
+        note: "Adding loc changes holdout deviance by +1.0 % (worse on average); dropping it from the full set costs +1.3 %. Small either way, so the model is not leaning on coordinates."
+        refs: [dormann2007, roberts2017]
+
+  - id: ecological
+    title: Ecological
+    color: --s4
+    question: What does this species need specifically?
+    items:
+      - {name: "Great crested newt eDNA pond surveys", groups: [gcnsurvey], status: done, external: true}
+      - {name: "Ponds per cell", groups: [landcover], status: done, external: true}
+      - {name: "Per-species group sets", status: done, note: forecast/select.py}
+      - name: White-tailed eagle release-site distance
+        status: dropped
+        priority: P2
+        note: "Not built (team decision, 11 Dec 2026). The Isle of Wight release site is confidential (Roy Dennis Wildlife Foundation); range already measures distance to the birds' records, and the full feature set already overfits this species (worse than history alone in the ablation ladder)."
+      - name: Adder heathland share
+        status: blocked
+        priority: P3
+        note: needs the UKCEH Land Cover Map (registration and licence).
+
+  - id: detection
+    title: Detection
+    color: --s2
+    question: Would anyone have looked, and could they find it?
+    items:
+      - {name: "Effort of the nine species", groups: [effort], status: done}
+      - {name: "Taxon-group effort (all NBN records)", groups: [taxeff], status: done, external: true}
+      - {name: "Recorders and datasets", groups: [recorders], status: done, external: true}
+      - {name: "Access (roads, population)", groups: [access], status: done, external: true}
+      - {name: "Detection model option", status: done}
+
+# Feature sets for the ablation charts. Keys are the group sets passed to
+# `python -m forecast evaluate --groups ...` (order does not matter).
+ablation:
+  model: hgb
+  ladder:
+    - {label: History, groups: [hist], direction: historical}
+    - {label: + Spatial, groups: [nbr, range], direction: spatial}
+    - {label: + Temporal, groups: [region, trend, climchg], direction: temporal}
+    - {label: + Detection, groups: [effort, taxeff, recorders, access], direction: detection}
+    - {label: + Environment, groups: [climate, landuse, terrain, soil, landcover, rivers, coast, protected, lucchg], direction: environmental}
+    - {label: + Coordinates, groups: [loc], direction: spatial}
+    - {label: + Species-specific, groups: [gcnsurvey], direction: ecological}
+  env_only: [climate, landuse, terrain, soil, landcover, rivers, coast, protected, lucchg]
+  adopted_run: hgb_mixed
+
+experiments:
+  - id: P0-1
+    priority: P0
+    title: Ablation ladder
+    direction: all
+    hypothesis: Each block adds skill beyond the blocks before it.
+    test: Add one block at a time from history only; compare search (2021–23) and holdout (2024–25) deviance per species.
+    status: done
+    result: "All years 2021–25, mean Δ over 9 species with 95 % block-bootstrap interval: + Spatial −10.2 % [−14.9, −7.9]; + Temporal +5.3 % [+1.0, +7.7] (worse); + Detection −0.7 % [−1.8, +3.7]; + Environment −2.7 % [−4.8, −0.5]; + Coordinates −0.1 % [−0.5, +0.8]; + Species-specific −0.6 % [−1.4, +0.6]. Only Spatial (better), Environment (better) and Temporal (worse) are distinguishable from noise."
+    refs: [sousaguedes2026]
+  - id: P0-2
+    priority: P0
+    title: Leave one group out
+    direction: all
+    hypothesis: A group that does not raise deviance when dropped has no independent contribution.
+    test: Drop each group from the full set; a group is kept for a species only if dropping it hurts in most years.
+    status: done
+    result: "Dropping any one group changes deviance by less than 2.1 % on average, because groups overlap; range and protected are the most consistent. Whole blocks over all years (95 % interval): dropping Spatial +2.9 % [+1.7, +6.8] and History +2.3 % [+0.8, +3.4] hurt clearly; Detection +1.8 % [−0.2, +2.7], Coordinates +1.3 % [−0.2, +1.9], Environment +2.8 % [−0.5, +5.9], Species-specific +0.7 % [−0.6, +1.5] and Temporal +0.3 % [−2.5, +1.8] cannot be told from noise."
+    refs: [dormann2013]
+  - id: P0-3
+    priority: P0
+    title: Historical baseline vs environment only
+    direction: environmental
+    hypothesis: Environment predicts next year's records less well than history does.
+    test: Compare the history-only set, the environment-only set and the full set.
+    status: done
+    result: "All years: environment only is 10.7 % worse than history only [+2.4, +18.7]; the full set is 9.5 % better [−13.9, −7.4]."
+    refs: [rapacciuolo2014]
+  - id: P0-4
+    priority: P0
+    title: Coordinate reliance
+    direction: spatial
+    hypothesis: Coordinates add little once neighbours and range are in.
+    test: Ladder step + Coordinates; leave-one-out of loc.
+    status: done
+    result: "Coordinates add nothing measurable: + Coordinates −0.1 % [−0.5, +0.8], and dropping loc from the full set +1.3 % [−0.2, +1.9]."
+    refs: [dormann2007, roberts2017]
+  - id: P0-5
+    priority: P0
+    title: Confidence intervals on score differences
+    direction: all
+    hypothesis: Small gains (< 1 %) may be noise because neighbouring cells are not independent.
+    test: Bootstrap 50 km blocks of target cells to get an interval for each Δ deviance.
+    status: done
+    result: "Submitted blend vs persistence: −9.9 % [−16.1, −6.5]; vs prevalence −32.1 % [−38.8, −24.9]; vs the single hgb_mixed run +0.6 % [−5.0, +5.8], so blending adds no measurable skill. Only 16 independent 50 km blocks cover the 5 km target region, so differences under about 2 % are usually noise."
+    refs: [roberts2017, koldasbayeva2025]
+  - id: P1-1
+    priority: P1
+    title: Persistence vs observer
+    direction: historical
+    hypothesis: Part of the history signal is recorders returning, not the population persisting.
+    test: Add reporting-rate features; check whether hist's leave-one-out gain shrinks once effort is in.
+    status: done
+    result: "Adding rrate to the full set: +0.5 % over all years [−0.8, +1.2] (holdout −0.9 % [−1.8, +0.4]); better only for Jersey tiger and pipistrelle. Not distinguishable from noise, so not in the shared set; per-species selection may pick it."
+    refs: [isaac2014, mackenzie2003]
+  - id: P1-2
+    priority: P1
+    title: Lagged and cumulative climate
+    direction: environmental
+    hypothesis: Amphibians, reptiles and insects respond to the last 2–3 years, not only last year.
+    test: New climate-lag group; ladder and leave-one-out for newt, adder, Jersey tiger and pipistrelle.
+    status: done
+    result: "Adding climlag to the full set: +0.8 % over all years [−0.7, +1.8], holdout +1.6 % [+0.1, +3.4] (worse). Not adopted."
+    refs: [ogle2015]
+  - id: P2-1
+    priority: P2
+    title: White-tailed eagle release site
+    direction: ecological
+    hypothesis: Distance to the release site predicts where the expanding population is recorded.
+    test: "Not run: team decision 11 Dec 2026 (confidential site; range already covers distance to records)."
+    status: dropped
+    refs: []
+  - id: P2-2
+    priority: P2
+    title: Regional prevalence slope
+    direction: temporal
+    hypothesis: Spreading species are recorded in new cells faster than last year's prevalence suggests.
+    test: Add to the temporal block; leave-one-out.
+    status: planned
+    refs: []
+  - id: P3-1
+    priority: P3
+    title: Seasonal climate, heathland, GAM
+    direction: environmental
+    hypothesis: Finer habitat and season data improve the species-specific fit.
+    test: After the contest; needs licensed or login-only data.
+    status: blocked
+    refs: [guisan2002]

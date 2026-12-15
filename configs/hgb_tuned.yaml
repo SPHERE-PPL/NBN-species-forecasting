@@ -1,0 +1,22 @@
+# Written by `python -m forecast tune` (outputs/tuning/tune_hgb).
+run_name: hgb_tuned
+features:
+  groups:
+  - climate
+  - landuse
+  - terrain
+  - soil
+  - loc
+  - hist
+  - nbr
+  - region
+  - effort
+  - taxeff
+  - rivers
+  - species
+  per_species: {}
+model:
+  name: hgb
+  pooled: true
+  calibration: none
+  params: {}

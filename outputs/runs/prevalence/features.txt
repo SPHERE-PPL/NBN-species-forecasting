@@ -1,0 +1,11 @@
+hist__occ_lag1
+hist__occ_lag2
+hist__occ_lag3
+hist__occ_frac_3y
+hist__log_count_3y
+hist__occ_frac_5y
+hist__log_count_5y
+hist__occ_frac_10y
+hist__log_count_10y
+hist__ever
+hist__years_since_last

@@ -1,0 +1,97 @@
+# Defaults for every run. Other configs only need to list what they change;
+# they are deep-merged on top of this file, then `--set key.path=value` overrides.
+
+run_name: default
+data_dir: data              # or set NBN_DATA_DIR / pass --data-dir
+extra_data_dir: extra_data  # extra covariates built by code/get_extra_covariates.py (taxeff, rivers groups)
+output_dir: outputs/runs
+species: all                # or a list of folder names, e.g. [Lutra_lutra, Vipera_berus]
+
+train_start: 2000           # first label year used for training
+backtest_years: [2021, 2022, 2023, 2024, 2025]   # each is predicted from data up to the year before
+forecast_year: 2026
+train_regions: all          # all | target (only each species' target region) | exclude_target
+negative_sample_rate: 1.0   # <1 subsamples absence rows (they are re-weighted by 1/rate)
+clip: [0.001, 0.999]        # probabilities are clipped to this range before scoring/writing
+seed: 42
+
+# Processed record files, under data/NBN-atlas/species/<Species>/. A species not listed
+# here reads <species>_processed.csv at 5 km, summed to 10 km when a 10 km dataset needs it.
+# Osprey and Adder are modelled at 10 km (forecast/config.py: SPECIES_RESOLUTION_KM); see
+# docs/data_processing_v2.md for how the v2 files are built.
+species_files:
+  Pandion_haliaetus:
+    5km: pandion_haliaetus_processed_5km_v2.csv
+    10km: pandion_haliaetus_processed_10km_v2.csv
+  Vipera_berus:
+    5km: vipera_berus_processed_5km_v2.csv
+    10km: vipera_berus_processed_10km_v2.csv
+max_uncertainty_5km: 5000   # m. Applied to v2 5 km files: records blurred to 10 km (7,071 m)
+                            # would give false 5 km precision. The organisers' files already
+                            # stop at 5,000 m. null keeps every record.
+
+grid_10km:                  # cells_10km.csv: 2 x 2 contest 5 km cells, from the gpkg corner
+  border_rule: touching     # which 10 km cells are predicted and submitted for the target region:
+                            #   touching: any 5 km child in the region (South East 227, Scotland 907)
+                            #   majority: more than half the cell's area in it (177, 724)
+                            #   inside:   every child with a region is in it (189, 899)
+                            # The organisers score "majority" (issue #2, 2026-12-09); scores always
+                            # use it (evaluate.scored_rows). touching is the superset, so the
+                            # submission has every scored cell, flagged in_region.
+  include_off_grid: false   # count records inside a 10 km cell but in no 5 km cell
+                            # (in_5km_grid = False). The organisers' R script joins records to
+                            # 5 km cells first, which drops these, so they are off by default.
+
+features:
+  # Groups to build (see `python -m forecast list-features`):
+  #   climate, landuse, terrain, soil, loc      environment / location
+  #   hist, nbr, region                         the species' own past records
+  #   effort                                    recording effort (all 9 species pooled)
+  #   taxeff                                    NBN recording effort: all species and the species' own taxon group
+  #   rivers                                    km of river in the cell (OS Open Rivers)
+  #   range                                     distance to the nearest recorded cell; share recorded within 15 / 30 km
+  #   growth                                    change in recorded cells (region, UK; 1 and 3 years); distance to the recent core
+  #   rrate                                     reporting rate: share of years / records (of the nine species) that are this species
+  #   taxrate                                   reporting rate against all NBN records of the species' taxon group
+  #   climchg                                   climate anomaly (vs 10 years) and 5-year trend
+  #   lucchg                                    land-use change over 5 / 10 years
+  #   coast                                     sea neighbours and distance to the coast
+  #   recorders                                 distinct recorders / datasets per cell (contest raw records)
+  #   trend                                     the label year
+  #   landcover                                 woodland / water / foreshore / urban / greenspace / national park share, ponds (OS Open Zoomstack)
+  #   access                                    road length (OS Open Zoomstack), population (UKCEH)
+  #   protected                                 share of the cell in an SSSI
+  #   gcnsurvey                                 Natural England newt eDNA pond surveys before the year
+  #   species                                   one-hot species id (for pooled models)
+  groups: [climate, landuse, terrain, soil, loc, hist, nbr, region, effort, species]
+  per_species: {}           # species -> its own list of groups (needs model.pooled: false);
+                            # written by `python -m forecast select`
+  include: []               # glob patterns; if non-empty, keep only matching columns
+  exclude: []               # glob patterns to drop, e.g. ["soil__*15_30cm*"]
+  params:
+    lags: [1, 2, 3]         # hist__occ_lag{k}: recorded in year t-k
+    windows: [3, 5, 10]     # trailing windows (years) for fractions / counts
+    years_since_cap: 30     # cap for hist__years_since_last (also used for "never")
+
+model:
+  name: hgb                 # see forecast/models.py: prevalence | logistic | hgb | random_forest | lightgbm
+  pooled: true              # true: one model across all species; false: one model per species
+  calibration: none         # none | sigmoid | isotonic (sklearn CalibratedClassifierCV, cv=3)
+  params: {}                # passed to the model constructor
+
+# `python -m forecast select`: per-species greedy feature-group search (forecast/select.py,
+# docs/feature_selection.md). Writes outputs/selection/<run_name>/ and a run config.
+selection:
+  start_groups: [climate, landuse, terrain, soil, loc, hist, nbr, region, effort]
+  candidate_groups: [climate, landuse, terrain, soil, loc, hist, nbr, region, effort, protected, gcnsurvey,
+                     taxeff, rivers, range, growth, climchg, lucchg, coast, recorders, trend, landcover, access,
+                     rrate, taxrate, climlag]
+  search_years: [2021, 2022, 2023]   # the search chooses on these
+  holdout_years: [2024, 2025]        # never seen by the search; a chosen set must win here too
+  min_gain_pct: 0.2         # a move must cut the species' mean search deviance by this much (%)
+  min_years_better: 2       # ... and be better in at least this many search years
+  max_rounds: 10
+  n_jobs: 5                 # backtests run in parallel
+  threads_per_job: 4
+  pooled_groups: null       # groups of a pooled model to compare against per species (null: no pooled option)
+  write_config: null        # path of the run config to write (default: in the selection folder)

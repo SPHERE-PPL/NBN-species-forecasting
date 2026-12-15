@@ -1,0 +1,101 @@
+# Written by `python -m forecast select` (outputs/selection/hgb_mixed).
+# Per-species feature groups; species whose chosen set did not beat the start set on
+# the holdout years keep the start set. With selection.pooled_groups, a species gets
+# its own model only if that beat the pooled model on the search years.
+run_name: hgb_mixed
+model:
+  name: hgb
+  params: {}
+  pooled: true
+features:
+  groups:
+  - climate
+  - landuse
+  - terrain
+  - soil
+  - loc
+  - hist
+  - nbr
+  - region
+  - effort
+  - taxeff
+  - rivers
+  - species
+  per_species:
+    Euplagia_quadripunctaria:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    - range
+    - landcover
+    Fratercula_arctica:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    Lutra_lutra:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    - landcover
+    - taxeff
+    - range
+    - recorders
+    Sciurus_vulgaris:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    Triturus_cristatus:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    Pandion_haliaetus:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - hist
+    - nbr
+    - region
+    - effort
+    - landcover
+    - range
+    - recorders
+    Vipera_berus:
+    - climate
+    - landuse
+    - terrain
+    - loc
+    - hist
+    - nbr
+    - region
+    - recorders

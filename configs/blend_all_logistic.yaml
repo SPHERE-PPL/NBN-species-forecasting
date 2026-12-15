@@ -1,0 +1,6 @@
+# Comparison only (not submitted): blend_all plus a per-species logistic regression member
+# (bm_logistic), the model family the species literature mostly uses (framework.yaml models).
+run_name: blend_all_logistic
+blend:
+  members: [bm_hgb, bm_hgb_recency, bm_hgb_detect, bm_hgb_mixed3, bm_hgb_t15, bm_lgbm, bm_rf, bm_hgb_clean, bm_logistic]
+  calibrate: false

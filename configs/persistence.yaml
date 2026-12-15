@@ -1,0 +1,7 @@
+# Baseline: per-species logistic regression on the species' own recent records only.
+run_name: persistence
+features:
+  groups: [hist, nbr]
+model:
+  name: logistic
+  pooled: false

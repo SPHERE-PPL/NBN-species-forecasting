@@ -1,0 +1,5 @@
+# Main model: one gradient-boosting model across all species (sklearn, no extra install).
+run_name: hgb_pooled
+model:
+  name: hgb
+  pooled: true

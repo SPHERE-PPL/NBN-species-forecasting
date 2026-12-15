@@ -1,0 +1,6 @@
+# Settings shared by the runs that feed `python -m forecast blend` (code/improve_models.sh):
+# backtest from 2018, so every scored year from 2021 has three earlier years of out-of-sample
+# predictions to fit weights and calibration on; and almost no clipping, so the blend chooses
+# the clip itself.
+backtest_years: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+clip: [0.00001, 0.99999]

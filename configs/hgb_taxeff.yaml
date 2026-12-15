@@ -1,0 +1,8 @@
+# hgb_pooled plus NBN effort per taxon group (taxeff) and river length (rivers).
+# Needs extra_data/ (python code/get_extra_covariates.py).
+run_name: hgb_taxeff
+features:
+  groups: [climate, landuse, terrain, soil, loc, hist, nbr, region, effort, taxeff, rivers, species]
+model:
+  name: hgb
+  pooled: true

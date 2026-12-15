@@ -1,0 +1,195 @@
+run_name: hgb_mixed
+data_dir: /tmp/claude-1001/-home-emma-Documents-NBN-species-forecasting/7681a634-200a-4b44-8b06-ddb5fd1d78d8/scratchpad/lfs/data
+extra_data_dir: /home/emma/Documents/NBN-species-forecasting/extra_data
+output_dir: /home/emma/Documents/NBN-species-forecasting/outputs/runs
+species:
+- Euplagia_quadripunctaria
+- Fratercula_arctica
+- Haliaeetus_albicilla
+- Lutra_lutra
+- Pandion_haliaetus
+- Pipistrellus_pipistrellus
+- Sciurus_vulgaris
+- Triturus_cristatus
+- Vipera_berus
+train_start: 2000
+backtest_years:
+- 2021
+- 2022
+- 2023
+- 2024
+- 2025
+forecast_year: 2026
+train_regions: all
+negative_sample_rate: 1.0
+clip:
+- 0.001
+- 0.999
+seed: 42
+species_files:
+  Pandion_haliaetus:
+    5km: pandion_haliaetus_processed_5km_v2.csv
+    10km: pandion_haliaetus_processed_10km_v2.csv
+  Vipera_berus:
+    5km: vipera_berus_processed_5km_v2.csv
+    10km: vipera_berus_processed_10km_v2.csv
+max_uncertainty_5km: 5000
+grid_10km:
+  border_rule: touching
+  include_off_grid: false
+features:
+  groups:
+  - climate
+  - landuse
+  - terrain
+  - soil
+  - loc
+  - hist
+  - nbr
+  - region
+  - effort
+  - taxeff
+  - rivers
+  - species
+  per_species:
+    Euplagia_quadripunctaria:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    - range
+    - landcover
+    Fratercula_arctica:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    Lutra_lutra:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    - landcover
+    - taxeff
+    - range
+    - recorders
+    Sciurus_vulgaris:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    Triturus_cristatus:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - region
+    - effort
+    Pandion_haliaetus:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - hist
+    - nbr
+    - region
+    - effort
+    - landcover
+    - range
+    - recorders
+    Vipera_berus:
+    - climate
+    - landuse
+    - terrain
+    - loc
+    - hist
+    - nbr
+    - region
+    - recorders
+  include: []
+  exclude: []
+  params:
+    lags:
+    - 1
+    - 2
+    - 3
+    windows:
+    - 3
+    - 5
+    - 10
+    years_since_cap: 30
+model:
+  name: hgb
+  pooled: true
+  calibration: none
+  params: {}
+selection:
+  start_groups:
+  - climate
+  - landuse
+  - terrain
+  - soil
+  - loc
+  - hist
+  - nbr
+  - region
+  - effort
+  candidate_groups:
+  - climate
+  - landuse
+  - terrain
+  - soil
+  - loc
+  - hist
+  - nbr
+  - region
+  - effort
+  - protected
+  - gcnsurvey
+  - taxeff
+  - rivers
+  - range
+  - climchg
+  - lucchg
+  - coast
+  - recorders
+  - trend
+  - landcover
+  - access
+  search_years:
+  - 2021
+  - 2022
+  - 2023
+  holdout_years:
+  - 2024
+  - 2025
+  min_gain_pct: 0.2
+  min_years_better: 2
+  max_rounds: 10
+  n_jobs: 5
+  threads_per_job: 4
+  pooled_groups: null
+  write_config: null

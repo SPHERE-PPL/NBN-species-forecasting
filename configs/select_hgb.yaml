@@ -1,0 +1,9 @@
+# Per-species feature-group search with one hgb model per species:
+#   python -m forecast select -c configs/select_hgb.yaml
+#   python -m forecast run -c configs/hgb_selected.yaml
+run_name: hgb_selected
+model:
+  name: hgb
+  pooled: false
+selection:
+  write_config: configs/hgb_selected.yaml

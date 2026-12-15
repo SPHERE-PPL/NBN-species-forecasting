@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+
+# raw downloads for extra_data/ (rebuild with code/get_extra_covariates.py)
+extra_data/raw/
+
+# per-cell predictions of evaluated sets (rebuild: forecast evaluate --save-preds) and run logs
+outputs/experiments/preds/
+outputs/ablation/

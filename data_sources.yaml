@@ -1,0 +1,199 @@
+# Every dataset the forecasts use, what it feeds and how to cite it.
+#
+# One entry per source. `groups` names the feature groups (forecast/features.py) built from it;
+# `files` the files in this repo that hold it or are built from it. The dashboard's Sources tab
+# shows this list, and `python -m forecast dashboard` refuses to build if a feature group or an
+# extra_data/ file has no source here. Build details for extra_data/ are in extra_data/SOURCES.md.
+#
+# kind: contest  = supplied with the contest repository (data/)
+#       external = downloaded by us (code/get_extra_covariates.py)
+#       derived  = computed from other sources here, no new data
+
+- id: nbn_records
+  name: NBN Atlas occurrence records (contest species)
+  kind: contest
+  provider: NBN Atlas, with records from 306 data partners
+  groups: [hist, nbr, region, range, growth, trend, effort, rrate]
+  files:
+    - data/NBN-atlas/species/<Species>/records-2026-08-04.csv
+    - data/NBN-atlas/species/<Species>/<species>_processed.csv
+    - data_citations.csv
+  target: true
+  accessed: 2026-08-04
+  licence: Varies by dataset (mostly CC BY, CC BY-NC, CC0, OGL); see data_citations.csv
+  citation: >-
+    NBN Atlas occurrence download at NBN Atlas, accessed on 04 August 2026. Data contributed by the
+    306 providers listed in data_citations.csv (one citation each); the Sources tab lists them with
+    their record counts per species.
+  url: https://nbnatlas.org
+  notes: >-
+    Downloaded by the contest organisers (SPHERE-PPL) and supplied in data/. The outcome being
+    forecast, and the source of every record-history feature. Each species folder also has the
+    download's own citation.csv and README.html.
+
+- id: contest_grid
+  name: Contest 5 km grid and region assignment
+  kind: contest
+  provider: SPHERE-PPL NBN Species Forecasting Contest
+  groups: [loc, coast]
+  files: [data/uk_grid_5km.gpkg, data/grids/cells_10km.csv, data/grids/grid_5km_to_10km.csv]
+  licence: CC BY-NC-SA 4.0 (contest repository)
+  citation: SPHERE-PPL (2026). NBN Species Forecasting Contest repository (see README.md).
+  notes: >-
+    loc uses the cell centre (longitude and latitude); coast counts neighbouring grid cells
+    that are sea (no cell) and the distance to the nearest one.
+
+- id: haduk_grid
+  name: HadUK-Grid gridded climate observations, 1 km, v1.3.2
+  kind: contest
+  provider: Met Office (via NERC EDS Centre for Environmental Data Analysis)
+  groups: [climate, climchg, climlag]
+  files: [data/env_predictors/gridded/gridden_env_<year>.csv]
+  columns: [groundfrost, hurs, pv, rainfall, sun, tasmax, tasmin]
+  licence: Open Government Licence v3.0
+  citation: >-
+    Met Office; Hollis, D.; McCarthy, M.; Kendon, M.; Legg, T. HadUK-Grid Gridded Climate
+    Observations on a 1km grid over the UK, v1.3.2.ceda. NERC EDS Centre for Environmental Data
+    Analysis.
+  url: https://catalogue.ceda.ac.uk/uuid/4dc8450d889a491ebb20e724debe2dfb/
+  notes: Annual values averaged to the 5 km grid by the organisers (code/env-data-processing.R).
+
+- id: luh2
+  name: Land-Use Harmonization 2 (LUH2)
+  kind: contest
+  provider: University of Maryland (Hurtt et al.)
+  groups: [landuse, lucchg]
+  files: [data/env_predictors/gridded/gridden_env_<year>.csv]
+  columns: [anthrop_lu, nature_lu]
+  licence: Free to use with citation (see luh.umd.edu)
+  citation: >-
+    Hurtt, G. C., Chini, L., Sahajpal, R., et al. (2020). Harmonization of global land use change
+    and management for the period 850–2100 (LUH2) for CMIP6. Geoscientific Model Development, 13,
+    5425–5464. https://doi.org/10.5194/gmd-13-5425-2020
+  url: https://luh.umd.edu/index.shtml
+  notes: Land-use states grouped by the organisers into anthropogenic and natural shares, taken at the cell centre.
+
+- id: srtm_elevation
+  name: UK elevation (SRTM digital elevation model)
+  kind: contest
+  provider: NASA SRTM, via Edinburgh DataShare
+  groups: [terrain]
+  files: [data/env_predictors/gridded/gridden_env_<year>.csv]
+  columns: [mean_elevation, elevation_range]
+  licence: See the DataShare item
+  citation: UK SRTM elevation data, Edinburgh DataShare, https://datashare.ed.ac.uk/items/1fe02e91-384b-45b4-be0d-4ec52d6c23fb
+  url: https://datashare.ed.ac.uk/items/1fe02e91-384b-45b4-be0d-4ec52d6c23fb
+  notes: Mean and range (max − min) per 5 km cell, by the organisers.
+
+- id: soilgrids
+  name: SoilGrids 2.0
+  kind: contest
+  provider: ISRIC – World Soil Information
+  groups: [soil]
+  files: [data/env_predictors/gridded/gridden_env_<year>.csv]
+  columns: [clay, nitrogen, phh2o, sand, soc (0–5, 5–15, 15–30 cm)]
+  licence: CC BY 4.0
+  citation: >-
+    Poggio, L., de Sousa, L. M., Batjes, N. H., et al. (2021). SoilGrids 2.0: producing soil
+    information for the globe with quantified spatial uncertainty. SOIL, 7, 217–240.
+    https://doi.org/10.5194/soil-7-217-2021
+  url: https://isric.org/explore/soilgrids
+
+- id: nbn_facets
+  name: NBN Atlas records per 1 km square, by taxon group
+  kind: external
+  provider: NBN Atlas
+  groups: [taxeff, taxrate]
+  files: [extra_data/taxon_effort_5km.csv.gz]
+  accessed: 2026-12-08
+  licence: Varies by dataset (as NBN Atlas); counts only, no records redistributed
+  citation: NBN Atlas (2026). Occurrence facets API (records-ws.nbnatlas.org), accessed 8 December 2026. https://nbnatlas.org
+  url: https://records-ws.nbnatlas.org
+  notes: >-
+    Recording effort for related taxa (birds, mammals, bats, moths, amphibians, reptiles). Idea
+    from Somekh (2026), see somekh_2026.
+
+- id: nbn_recorders
+  name: Recorders and datasets per cell and year
+  kind: derived
+  provider: NBN Atlas (contest downloads)
+  groups: [recorders]
+  files: [extra_data/recorders_5km.csv.gz]
+  licence: As nbn_records
+  citation: Built from the contest's NBN Atlas downloads (see nbn_records).
+  url: https://nbnatlas.org
+
+- id: os_open_rivers
+  name: OS Open Rivers
+  kind: external
+  provider: Ordnance Survey
+  groups: [rivers]
+  files: [extra_data/river_km_5km.csv]
+  accessed: 2026-12-08
+  licence: Open Government Licence v3.0
+  citation: OS Open Rivers. Contains OS data © Crown copyright and database right 2026.
+  url: https://www.ordnancesurvey.co.uk/products/os-open-rivers
+
+- id: os_open_zoomstack
+  name: OS Open Zoomstack
+  kind: external
+  provider: Ordnance Survey
+  groups: [landcover, access]
+  files: [extra_data/landcover_5km.csv]
+  accessed: 2026-12-08
+  licence: Open Government Licence v3.0
+  citation: OS Open Zoomstack. Contains OS data © Crown copyright and database right 2026.
+  url: https://www.ordnancesurvey.co.uk/products/os-open-zoomstack
+  notes: Woodland, surface water, foreshore, urban areas, greenspace, national parks, ponds; road length for access.
+
+- id: ukceh_population
+  name: UK gridded population 2021, 1 km
+  kind: external
+  provider: UK Centre for Ecology & Hydrology (NERC EDS EIDC)
+  groups: [access]
+  files: [extra_data/population_5km.csv]
+  accessed: 2026-12-08
+  licence: Open Government Licence v3.0
+  citation: >-
+    Carnell, E., Tomlinson, S.J. & Reis, S. (2025). UK gridded population at 1 km resolution for
+    2021 based on Census 2021/2022 and Land Cover Map 2021. NERC EDS Environmental Information
+    Data Centre. https://doi.org/10.5285/7beefde9-c520-4ddf-897a-0167e8918595
+  url: https://doi.org/10.5285/7beefde9-c520-4ddf-897a-0167e8918595
+
+- id: sssi
+  name: Sites of Special Scientific Interest (England, Scotland, Wales)
+  kind: external
+  provider: Natural England; NatureScot; Natural Resources Wales
+  groups: [protected]
+  files: [extra_data/sssi_5km.csv]
+  accessed: 2026-12-08
+  licence: Open Government Licence v3.0
+  citation: >-
+    Natural England, Sites of Special Scientific Interest (England), © Natural England.
+    NatureScot, Site of Special Scientific Interest (Scotland). Natural Resources Wales, SSSI
+    (DataMapWales). Scottish and Welsh data contain OS data © Crown copyright and database right 2026.
+  url: https://environment.data.gov.uk
+
+- id: ne_gcn_edna
+  name: Great crested newt eDNA pond surveys 2017–2019 (District Level Licensing)
+  kind: external
+  provider: Natural England
+  groups: [gcnsurvey]
+  files: [extra_data/gcn_ponds_5km.csv]
+  accessed: 2026-12-08
+  licence: Open Government Licence v3.0
+  citation: >-
+    Natural England. Great Crested Newt eDNA Habitat Suitability Index Pond Surveys for District
+    Level Licensing 2017, 2018, 2019. © Natural England, reproduced with the permission of Natural England.
+  url: https://environment.data.gov.uk
+
+- id: somekh_2026
+  name: Taxon-group effort and river length for otter (method, not data)
+  kind: derived
+  provider: Lucy Somekh
+  groups: []
+  files: []
+  licence: CC BY-NC-SA 4.0 (contest repository)
+  citation: Somekh (2026). NBN Species Forecasting Contest entry, https://github.com/lucysom/NBN-species-forecasting (commit ca3f9b5).
+  url: https://github.com/lucysom/NBN-species-forecasting
+  notes: The ideas behind taxeff and rivers; the data were downloaded and built independently.

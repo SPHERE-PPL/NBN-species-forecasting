@@ -1,0 +1,23 @@
+best_trial: 15
+best_settings:
+  learning_rate: 0.03
+  max_iter: 800
+  max_leaf_nodes: 31
+  min_samples_leaf: 200
+  l2_regularization: 1.0
+  max_features: 0.3
+  model.recency_half_life: 20
+search:
+  reference: 284.87488630111585
+  best: 282.2591272844374
+holdout:
+  reference: 276.608110772695
+  best: 277.47945891412496
+holdout_by_year:
+  reference:
+    2024: 258.4800932898181
+    2025: 294.7361282555719
+  best:
+    2024: 256.23108484227294
+    2025: 298.727832985977
+adopted: false

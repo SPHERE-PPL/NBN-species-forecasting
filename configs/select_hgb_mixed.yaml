@@ -1,0 +1,10 @@
+# Per-species feature search, plus a choice per species between its own model and one
+# pooled model (decided on the search years):
+#   python -m forecast select -c configs/select_hgb_mixed.yaml
+#   python -m forecast run -c configs/hgb_mixed.yaml
+run_name: hgb_mixed
+model:
+  name: hgb
+selection:
+  pooled_groups: [climate, landuse, terrain, soil, loc, hist, nbr, region, effort, taxeff, rivers, species]
+  write_config: configs/hgb_mixed.yaml

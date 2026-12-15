@@ -1,0 +1,92 @@
+# Comparison only (not submitted): hgb_mixed without the region group, the only Temporal-block
+# group it uses. The ablation ladder found adding the Temporal block hurts (+5.3 %, 95 % interval
+# +1.0 to +7.7, outputs/experiments/uncertainty/ladder).
+run_name: hgb_mixed_noregion
+model:
+  name: hgb
+  params: {}
+  pooled: true
+features:
+  groups:
+  - climate
+  - landuse
+  - terrain
+  - soil
+  - loc
+  - hist
+  - nbr
+  - effort
+  - taxeff
+  - rivers
+  - species
+  per_species:
+    Euplagia_quadripunctaria:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - effort
+    - range
+    - landcover
+    Fratercula_arctica:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - effort
+    Lutra_lutra:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - effort
+    - landcover
+    - taxeff
+    - range
+    - recorders
+    Sciurus_vulgaris:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - effort
+    Triturus_cristatus:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - loc
+    - hist
+    - nbr
+    - effort
+    Pandion_haliaetus:
+    - climate
+    - landuse
+    - terrain
+    - soil
+    - hist
+    - nbr
+    - effort
+    - landcover
+    - range
+    - recorders
+    Vipera_berus:
+    - climate
+    - landuse
+    - terrain
+    - loc
+    - hist
+    - nbr
+    - recorders
